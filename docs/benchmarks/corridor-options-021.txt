@@ -1,0 +1,16 @@
+winter=0 options=8 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=692665.0m measured=692665.0m gap=0m OK
+winter=0 options=9 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=691850.2m measured=691850.2m gap=0m OK
+winter=0 options=10 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=735568.1m measured=735568.1m gap=0m OK
+winter=0 options=11 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=734299.5m measured=734299.5m gap=0m OK
+winter=0 options=12 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=692665.0m measured=692665.0m gap=0m OK
+winter=0 options=13 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=691850.2m measured=691850.2m gap=0m OK
+winter=0 options=14 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=858132.1m measured=858132.1m gap=0m OK
+winter=0 options=15 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=855563.3m measured=855563.3m gap=0m OK
+winter=1 options=8 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=692665.0m measured=692665.0m gap=0m OK
+winter=1 options=9 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=691850.2m measured=691850.2m gap=0m OK
+winter=1 options=10 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=735568.1m measured=735568.1m gap=0m OK
+winter=1 options=11 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=734299.5m measured=734299.5m gap=0m OK
+winter=1 options=12 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=692665.0m measured=692665.0m gap=0m OK
+winter=1 options=13 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=691850.2m measured=691850.2m gap=0m OK
+winter=1 options=14 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=858132.1m measured=858132.1m gap=0m OK
+winter=1 options=15 GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=855563.3m measured=855563.3m gap=0m OK

@@ -1,0 +1,2 @@
+id	a	b	from	to	latA	lonA	latB	lonB	dm	ab	ba	flags	points	from_m5_a	to_m5_a	from_m5_b	to_m5_b
+1	osm-yakutiya-yug	osm-yakutiya-yug	12789	12790	62.1074938	129.8098269	61.9740005	129.9042267	156406	362812	362812	1	5	True	True	True	True

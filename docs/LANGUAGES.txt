@@ -1,0 +1,112 @@
+GPS Vector 0.21   /   Language, keyboard and voice packs
+
+English
+
+Press SELECT on the map list or hold SELECT on the map for one second.
+Press Up twice from the first row to reach the globe icon. Use Left or
+Right to select English. Cross saves your changes and Circle cancels.
+The language changes immediately for preview. The last row selects the
+voice pack. Auto follows the menu language when a matching pack exists.
+
+To add a PSP translation, copy GPS_VEC/languages/en.ini to a new file
+in that folder, for example fr.ini. Set NAME=Français and edit the text
+after each equals sign. Keep all format codes in their original order,
+including %s, %d, %02d and %.5f. Keep messages short for the 480 x 272
+screen. Save as UTF-8 and restart. Missing or invalid messages use English.
+Codes ru, en and auto are reserved. Use 1 to 16 ASCII letters, digits,
+hyphens or underscores for the file name before the extension.
+
+For the Windows Map Exporter, use the globe button near Help.
+Its template is Exporter/languages/en.ini. Copy it to a new file in the
+same folder. Preserve {0}, {1} and {2} in any order. The PSP and Windows
+templates have different keys. Restart the exporter to see new languages.
+
+Street labels and addresses follow the PSP language. Use the OpenStreetMap
+language code for your file. For example, fr.ini selects name:fr when
+available. Missing names are transliterated between Cyrillic and Latin.
+The map dictionary tiles.nam belongs next to tiles.bin. Older vector maps
+without it use transliteration. Export the original .osm.pbf files again
+to include translations. Text embedded in raster images stays unchanged.
+
+In English, search for Frunze or Фрунзе to find Frunze Street. The keyboard
+starts in Latin for English and Cyrillic for Russian. Select ABC or АБВ
+to switch alphabets. You can omit Latin accents. House numbers stay the
+same. History and favorites retain the original names.
+
+Place VPS1 or VPS2 voice packs next to EBOOT.PBP as voice_CODE.bin.
+For example, voice_fr.bin pairs with fr.ini. You can also pick any
+installed voice independently. The packs voice_ru.bin and voice_en.bin
+are included in a full installation. The automatic fallback is Russian
+or the first usable pack if Russian is missing.
+
+On Windows x64 with .NET Framework 4.8, open PowerShell in the folder
+containing tools. Replace the WAV files before running the last command.
+Use PCM16 mono or stereo WAV files at 16 to 48 kHz, from 0.1 to 3 seconds
+each, up to 31 seconds in total for 14 clips. In the exporter package,
+use template/GPS_VEC/voice_en.bin as input. Copy the new pack to your
+own GPS_VEC folder beside EBOOT.PBP.
+
+  ./tools/VoicePack.exe --list --language en
+  ./tools/VoicePack.exe --unpack GPS_VEC/voice_en.bin my_voice
+  ./tools/VoicePack.exe my_voice voice_fr.bin
+
+Русский
+
+В списке карт нажмите SELECT. На карте удерживайте SELECT около секунды.
+Дважды нажмите вверх от первой строки, чтобы перейти к значку глобуса.
+Стрелками влево и вправо выберите язык. Сразу увидите перевод настроек.
+Крест сохраняет выбор, круг отменяет его. Последняя строка отвечает за
+голосовой набор. В режиме «Авто» используется голос с кодом языка меню.
+Если его нет, навигатор выберет русский или первый доступный голос.
+
+Чтобы добавить свой язык навигатора, сделайте копию GPS_VEC/languages/en.ini
+в той же папке. Назовите её, например, fr.ini. Укажите NAME=Français
+и переведите текст справа от знака равенства. Сохраните коды формата
+%s, %d, %02d, %.5f и другие в прежнем порядке. Строки с ошибками и
+пропущенные сообщения останутся английскими. Сохраните файл в UTF-8
+и перезапустите навигатор. Коды ru, en и auto зарезервированы.
+
+Для кода используйте от 1 до 16 латинских букв, цифр, дефисов или
+подчёркиваний. Учитывайте размер экрана 480 × 272. Длина значения до
+143 байт UTF-8, для NAME до 47 байт. Поддерживаются латиница, многие
+европейские буквы с диакритикой и кириллица. Письменности с иными
+наборами знаков требуют расширения шрифта. Шрифт интерфейса и набор
+символов, записанный в атласе, независимы.
+
+В экспортёре Windows нажмите кнопку с глобусом рядом со справкой.
+Его образец перевода лежит в Exporter/languages/en.ini. Скопируйте его
+под новым именем в ту же папку. Сохраняйте обозначения {0}, {1}, {2}.
+В этом файле их можно переставлять. Шаблоны для PSP и Windows различаются.
+
+Подписи улиц и адреса зависят от языка PSP-навигатора. Для имени файла
+используйте код языка OpenStreetMap. Например, для fr.ini навигатор
+сначала ищет name:fr. Если перевода нет, он транслитерирует название
+между кириллицей и латиницей. Словарь tiles.nam хранится рядом с tiles.bin.
+На старых векторных картах без словаря работает транслитерация. Чтобы
+добавить переводы, повторите экспорт из исходных файлов .osm.pbf.
+Текст, встроенный в растровые изображения, остаётся прежним.
+
+В английском режиме запросы Frunze и Фрунзе находят Frunze Street.
+По умолчанию в русском режиме открывается кириллица, в английском
+латиница. Клавиши ABC и АБВ меняют раскладку. Диакритику можно опускать.
+Номера домов остаются прежними. История и избранное хранят оригиналы.
+
+Для своего голоса положите voice_fr.bin или другой пакет VPS1/VPS2 рядом
+с EBOOT.PBP. В режиме «Авто» голос voice_fr.bin подойдёт к языку fr.ini.
+Можно выбрать набор вручную при любом языке меню. В Windows x64 с
+.NET Framework 4.8 откройте PowerShell в папке, где лежит каталог tools.
+В комплекте экспортёра путь к исходному файлу начинается с template/GPS_VEC.
+
+  ./tools/VoicePack.exe --list
+  ./tools/VoicePack.exe --unpack GPS_VEC/voice_ru.bin my_voice
+
+Замените записи в my_voice и выполните команду
+
+  ./tools/VoicePack.exe my_voice voice_fr.bin
+
+Подходят WAV PCM 16 бит, моно или стерео, 16–48 кГц, по 0,1–3 секунды.
+Для 14 записей лимит 31 секунда, для 12 записей — 25 секунд.
+Файлы arrive.wav и reroute.wav отвечают за прибытие
+и перестроение. Паузы оставляйте в конце записи с расстоянием.
+В формате VPS1 обе дополнительные записи отсутствуют.
+Пакет voice_en.bin содержит 14 английских фраз, созданных в Sound.

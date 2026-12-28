@@ -1,0 +1,33 @@
+GPS Vector 0.21 · Дороги и паромные переправы
+
+Обновление для ранее установленных карт России 0.21. Внутри уже есть
+обновление Borders. Сначала установите нужные региональные карты.
+Если у вас только новые карты, достаточно ZIP Borders.
+
+1. Закройте навигатор. Скопируйте GPS_VEC в PSP/GAME с объединением
+   папок. Замените EBOOT.PBP и файлы из links, сохраните links/m5.
+2. Из GPS_VEC/maps обновите roads1.bin, roads2.bin и roads4.bin
+   в одноимённых папках установленных регионов. При полной установке
+   можно скопировать всё. Не заменяйте ими собственные сборки карт.
+   История, избранное, настройки и голоса остаются на месте.
+3. Откройте начальную карту, выберите режим квадратом. Нажмите L + R,
+   выделите карту назначения, нажмите треугольник. Найдите финиш через
+   SELECT или укажите точку. Крест задаёт путь от ручного старта,
+   треугольник от GPS. При выключенном GPS START включает демонстрацию.
+
+На переправе навигатор показывает расстояние до высадки. Посадка может
+включать подъезд через КПП по билету. Уточните у перевозчика доступность
+рейса, сезон, перевозку транспорта и регистрацию заранее. Расписаний и
+оперативных ограничений в офлайн-карте нет. Зимники и ледовые переправы
+с соответствующими тегами исключены из обновлённых сетей Якутии, Чукотки
+и Магаданской области. Дороги А-290 обновлены по правке OSM 193770613.
+
+English
+This patch already includes Borders. Merge GPS_VEC into PSP/GAME,
+replace EBOOT.PBP and the files in links, keep links/m5. For previously
+installed Russia 0.21 packs, also replace all roads*.bin files in each
+matching maps folder. Skip folders for regions you do not have.
+Use L + R then Triangle for a destination on another map. Choose the
+destination, then Cross for manual origin or Triangle for GPS.
+Offline ferries have no live schedules. Confirm service, registration,
+tickets and vehicle limits before travel. Checkpoints may require permits.

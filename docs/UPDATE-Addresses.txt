@@ -1,0 +1,25 @@
+GPS Vector 0.21 · Адресный поиск на восьми картах М5
+
+Для штатного векторного комплекта М5 версии 0.21.
+Если вы сами экспортировали карту с тем же именем каталога, сохраните
+её отдельно и повторите экспорт с обновлённым движком.
+
+Закройте GPS Vector. Скопируйте содержимое GPS_VEC из архива поверх
+PSP/GAME/GPS_VEC на карте памяти или папки GPS_VEC в PPSSPP.
+В папке GPS_VEC находятся EBOOT.PBP и восемь адресных индексов
+maps/<карта>/addresses.bin.
+Другие файлы оставьте на месте. Индекс Москвы уже входит в комплект.
+
+Для дома с несколькими вариантами введите только номер. Например, 16[1/3]
+означает первый из трёх результатов для дома 16. Нажмите крест, чтобы
+проверить метку, и круг для возврата к списку.
+
+English
+For the bundled GPS Vector 0.21 M5 maps. Close the app and merge GPS_VEC
+with your existing GPS_VEC folder. Replace the included EBOOT.PBP and
+eight address indexes only. Keep custom maps, settings and voices.
+Re-export custom maps separately. Enter just the house number. A label
+such as 16[1/3] identifies the first of three locations for number 16.
+Press Cross to preview the location and Circle to return to the list.
+
+© OpenStreetMap contributors · ODbL 1.0 · MAP-LICENSE.txt

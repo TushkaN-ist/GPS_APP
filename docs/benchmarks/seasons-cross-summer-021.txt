@@ -1,0 +1,15 @@
+GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=692665.0m measured=692665.0m gap=0m OK
+demo maps/osm-sankt-peterburg/map.bin -> maps/moscow/map.bin mode=1 legs=5 predicted=695761.6m measured=695761.6m gap=288m OK
+demo maps/tolyatti/map.bin -> maps/osm-tatarstan/map.bin mode=1 legs=2 predicted=334648.0m measured=334648.0m gap=0m OK
+demo maps/moscow/map.bin -> maps/osm-primorskiy-kray/map.bin mode=1 legs=20 predicted=8718810.9m measured=8718810.9m gap=0m OK
+demo maps/osm-primorskiy-kray/map.bin -> maps/moscow/map.bin mode=1 legs=20 predicted=8738160.2m measured=8738160.2m gap=288m OK
+GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=2 legs=5 predicted=716618.8m measured=716618.8m gap=0m OK
+demo maps/osm-sankt-peterburg/map.bin -> maps/moscow/map.bin mode=2 legs=5 predicted=716618.8m measured=716618.8m gap=0m OK
+demo maps/tolyatti/map.bin -> maps/osm-tatarstan/map.bin mode=2 legs=2 predicted=319808.1m measured=319808.1m gap=0m OK
+summer maps/moscow/map.bin -> maps/osm-primorskiy-kray/map.bin mode=2 winter road excluded OK
+summer maps/osm-primorskiy-kray/map.bin -> maps/moscow/map.bin mode=2 winter road excluded OK
+GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=4 legs=5 predicted=900755.3m measured=900755.3m gap=0m OK
+demo maps/osm-sankt-peterburg/map.bin -> maps/moscow/map.bin mode=4 legs=5 predicted=903980.0m measured=903980.0m gap=317m OK
+demo maps/tolyatti/map.bin -> maps/osm-tatarstan/map.bin mode=4 legs=2 predicted=359188.6m measured=359188.6m gap=0m OK
+demo maps/moscow/map.bin -> maps/osm-primorskiy-kray/map.bin mode=4 legs=24 predicted=9642311.7m measured=9642311.7m gap=0m OK
+demo maps/osm-primorskiy-kray/map.bin -> maps/moscow/map.bin mode=4 legs=23 predicted=9658232.2m measured=9658232.2m gap=317m OK

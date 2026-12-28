@@ -1,0 +1,50 @@
+GPS Vector 0.21 · От парковки до цели пешком
+
+Установка
+1. Сначала установите нужные карты и расписания. Из архива
+   GPS-PSP-Vector-Parking-0.21.zip скопируйте содержимое GPS_VEC в папку
+   навигатора с EBOOT.PBP. На PSP это обычно PSP/GAME/GPS_VEC или
+   PSP/GAME/GPS_APP. Не создавайте ещё одну папку GPS_VEC внутри неё.
+2. Для восьми карт М5 от Тольятти до Москвы этого достаточно. Все они
+   используют общий файл links/m5/parking.bin.
+3. Для остальных карт России, Беларуси и Казахстана откройте дополнение
+   GPS-PSP-Regional-Parking-0.21.zip. Из GPS_VEC/maps перенесите parking.bin
+   в одноимённые папки установленных регионов. Приложения в дополнении нет.
+
+Как выбрать парковку
+На карте нажмите квадрат, выделите «Автомобиль» и нажмите треугольник.
+В строке «Парковка» стрелками влево и вправо выберите «Ближайшая»,
+«Только бесплатная», «Только платная» или выключите поиск. Крест сохраняет.
+По умолчанию подходит любая стоянка, в том числе с неизвестной платой.
+
+Укажите конечный адрес. Навигатор ищет стоянку в радиусе 2 км от цели,
+проверяет подъезд и пеший путь. Синий знак P отмечает конец поездки,
+бирюзовая линия ведёт к красной метке. После остановки у P подсказки
+продолжатся в пешем режиме. У промежуточных точек поиск не запускается.
+
+Если подходящей парковки или данных нет, на экране появится сообщение.
+Навигатор попробует построить обычный маршрут к цели. Фильтры оплаты
+исключают стоянки с неизвестной платой. Данные не показывают свободные
+места и действующие тарифы. Условия въезда и оплаты сверяйте по знакам.
+
+English
+
+Install your maps and timetables first. From GPS-PSP-Vector-Parking-0.21.zip
+copy the contents of GPS_VEC into the folder containing EBOOT.PBP.
+All eight M5 maps share links/m5/parking.bin. For other regions of Russia,
+Belarus and Kazakhstan, copy parking.bin from each matching GPS_VEC/maps
+folder in GPS-PSP-Regional-Parking-0.21.zip to an installed map. The regional
+add-on contains data only.
+
+On the map press Square, highlight Driving and press Triangle. Under Parking
+choose Nearest (default), Free only, Paid only or Off. Press Cross to save.
+Select your actual destination. The navigator checks the drive and walk for
+nearby parking within 2 km of the final pin. Stop at the blue P to switch to
+walking directions. The original pin remains your destination.
+Unknown fees qualify only for Nearest. If no match or data is available,
+the navigator displays a message and tries a normal route. Check signs for
+current access and payment rules. Live occupancy and prices are unavailable.
+
+Parking data © OpenStreetMap contributors, ODbL 1.0
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/

@@ -1,0 +1,15 @@
+# The generated language template and verified OSM patch use LF on every OS.
+* text=auto eol=lf
+*.ini text eol=lf
+*.osc text eol=lf
+
+# Trailing tabs are empty report columns. Keep third-party licenses verbatim.
+*.tsv whitespace=-blank-at-eol
+assets/OFL.txt -whitespace
+src/maps/licenses/*.txt -whitespace
+
+*.bin binary
+*.png binary
+*.ttf binary
+*.zip binary
+*.pbf binary

@@ -1,0 +1,13 @@
+Москва и Московская область
+© OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+Derived map and address databases licensed under ODbL 1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+
+https://download.openstreetmap.fr/extracts/russia/central_federal_district/moscow-latest.osm.pbf
+2026-12-23T00:11:15Z
+SHA-256 56c7ebf7531f6d285b2b9dc257b43c58a284ec2cc9d83dd1552a2dbcb2e88207
+
+https://download.openstreetmap.fr/extracts/russia/central_federal_district/moscow_oblast-latest.osm.pbf
+2026-12-23T00:09:15Z
+SHA-256 4bb2fd05574173f98380208c7380fb7d454bf1f975d6565b008fd45194137d94

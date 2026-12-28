@@ -1,0 +1,22 @@
+Голосовые подсказки для GPS на PSP
+
+Фразы поворотов и расстояний созданы в Sound для этого проекта.
+Записи о прибытии и пересчёте взяты из Russian - Karfly (male)
+для KDE Marble. Автор оригинальных записей — Karim Iskakov (Karfly).
+https://marble.kde.org/speakers.php
+https://files.kde.org/marble/audio/speakers/Karfly/Russian-Karfly.zip
+
+Arrive.ogg преобразован в arrive.wav, RouteCalculated.ogg в reroute.wav.
+Изменения для PSP включают преобразование в моно PCM16 44 100 Гц,
+коррекцию уровня, короткие затухания по краям и упаковку в voice_ru.bin.
+Обе адаптированные записи, как и оригиналы, распространяются по
+Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0).
+https://creativecommons.org/licenses/by-sa/3.0/
+Текст лицензии прилагается в CC-BY-SA-3.0.txt.
+
+Записи можно извлечь из набора с помощью tools/VoicePack.exe.
+См. LANGUAGES.txt в комплекте.
+
+Английские подсказки в voice_en.bin созданы в Sound для GPS Vector.
+Все 14 записей озвучены одним женским голосом и подготовлены для PSP.
+Лицензия KDE Marble относится к двум русским записям в voice_ru.bin.

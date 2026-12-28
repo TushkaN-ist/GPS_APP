@@ -1,0 +1,5 @@
+test	car_dm	walk_dm	total_m	car_gap_m	final_gap_m	car_crc	walk_crc	arrived	announced	plan_us	switch_us	status
+arch	267543	3062	27060	213	9	f32dc119	002f160b	1	1	67000	0	ok
+gps	267543	3062	27060	213	9	f32dc119	002f160b	1	1	77000	0	ok
+no-tolls	277936	3796	28173	220	9	1878aa7e	990384ce	1	1	158000	0	ok
+metro	270932	0	27093	17	17	8e9438c6	00000000	1	1	79000	0	ok

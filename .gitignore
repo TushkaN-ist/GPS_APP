@@ -1,0 +1,45 @@
+# User environment, recordings, local GPS state and downloaded sources
+/.local/
+/data/osm/
+/data/schedules/*/
+/tests/fixtures/**/*.bin
+*.osm.pbf
+*.osm.geo
+*.adrcache
+
+# Installed copies (may contain private voices), deliverables and build products
+/Vector/
+/Russia/
+/International/
+/Exporter/
+/releases/**/*.zip
+/build/
+/src/**/bin/
+/src/**/obj/
+/tests/**/bin/
+/tests/**/obj/
+.vs/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+__pycache__/
+*.pyc
+*.o
+*.prx
+*.elf
+*.SFO
+EBOOT.PBP
+*.tmp
+*.log
+*.bgr
+
+# Memory Stick state and private recordings
+gps_last.bin*
+gps_init_data.bin*
+places.bin*
+settings.ini*
+voice_ru.bin
+*.wav
+.env
+.env.local

@@ -1,0 +1,28 @@
+GPS Vector 0.21 · Москва · Архивный набор 08.2026
+Moscow surface transport · Historical timetable, August 2026
+
+Источник расписания и остановок — Портал открытых данных Правительства Москвы.
+Source of schedules and stop locations — Moscow Government Open Data Portal.
+https://data.mos.ru/
+https://data.mos.ru/terms
+
+60661  1.179  01.12.2026  https://data.mos.ru/opendata/60661
+60662  2.21   11.08.2026  https://data.mos.ru/opendata/60662
+60663  1.122  25.11.2026  https://data.mos.ru/opendata/60663
+60664  1.141  11.08.2026  https://data.mos.ru/opendata/60664
+60665  1.116  11.08.2026  https://data.mos.ru/opendata/60665
+60666  1.130  11.08.2026  https://data.mos.ru/opendata/60666
+
+Выгрузки от 27.12.2026 преобразованы в формат GPS Vector. Версии
+подобраны по совместимости кодов. Некорректные рейсы отфильтрованы.
+Изменения расписания, праздники, отмены и задержки не отслеживаются.
+Перед поездкой сверьте время с перевозчиком.
+
+Downloaded on 27 December 2026, combined by compatible IDs, filtered
+and converted to GPS Vector. No live updates, cancellations or holiday
+adjustments. Check with the operator before travelling.
+
+Другие линии и геометрия карты — © участники OpenStreetMap.
+Other routes and map data © OpenStreetMap contributors, ODbL 1.0.
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/

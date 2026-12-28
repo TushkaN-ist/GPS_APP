@@ -1,0 +1,95 @@
+index	path	title	houses	preview_us	open_us	address_us	route_us	car_dm	foot_dm	bike_dm	status
+1	maps/osm-adygeya/map.bin	Адыгея	186239	122731	81320	135563	204221	29887	28719	30685	ok
+2	maps/osm-altayskiy-kray/map.bin	Алтайский край	207499	130332	83411	308312	165988	32558	31847	34691	ok
+3	maps/osm-amurskaya-oblast/map.bin	Амурская область	73046	95359	82430	139189	91343	34615	34331	35862	ok
+4	maps/osm-arkhangel-skaya-obl-seve/map.bin	Архангельская обл. север	68	95586	81145	13415	61110	34867	34689	34689	ok
+5	maps/osm-arkhangel-skaya-obl-yug/map.bin	Архангельская обл. юг	126764	110707	82931	153573	175971	30245	29387	29639	ok
+6	maps/osm-astrakhanskaya-oblast/map.bin	Астраханская область	88991	122903	81679	139468	185045	27373	26472	26655	ok
+7	maps/osm-bashkortostan/map.bin	Башкортостан	532449	107074	83803	489096	184785	52100	31629	36720	ok
+8	maps/osm-belgorodskaya-oblast/map.bin	Белгородская область	94941	135644	81803	199753	133693	38477	36416	36771	ok
+9	maps/osm-bryanskaya-oblast/map.bin	Брянская область	98207	114743	81845	142933	191369	41237	38295	38380	ok
+10	maps/osm-buryatiya/map.bin	Бурятия	36903	129002	82285	112653	146121	30344	29108	29108	ok
+11	maps/osm-vladimirskaya-oblast/map.bin	Владимирская область	129034	165302	81846	197020	251462	31669	31293	34629	ok
+12	maps/osm-volgogradskaya-oblast/map.bin	Волгоградская область	220125	127717	82832	323662	217845	38222	34050	34132	ok
+13	maps/osm-vologodskaya-oblast/map.bin	Вологодская область	90502	98934	83156	137359	81084	34987	34987	34987	ok
+14	maps/osm-voronezhskaya-oblast/map.bin	Воронежская область	172984	117565	82212	283786	216908	34779	34013	34797	ok
+15	maps/osm-dagestan/map.bin	Дагестан	424969	138411	81811	479790	130857	36340	35007	35007	ok
+16	maps/osm-evreyskaya-avtonomnaya-o/map.bin	Еврейская автономная область	22071	113071	81452	42915	74989	37036	37036	37036	ok
+17	maps/osm-zabaykal-skiy-kray/map.bin	Забайкальский край	43213	115744	82920	134392	115875	27754	27754	27754	ok
+18	maps/osm-ivanovskaya-oblast/map.bin	Ивановская область	68935	154689	81673	148023	202911	35974	30606	31410	ok
+19	maps/osm-ingushetiya/map.bin	Ингушетия	20723	102286	81106	48164	99233	29366	29366	29657	ok
+20	maps/osm-irkutskaya-oblast/map.bin	Иркутская область	204670	104335	83274	303372	171414	39457	37457	37660	ok
+21	maps/osm-kabardino-balkariya/map.bin	Кабардино-Балкария	67151	120034	81364	73755	120121	28796	28796	28796	ok
+22	maps/osm-kaliningradskaya-oblast/map.bin	Калининградская область	113159	114904	81567	168799	305991	56309	49706	69824	ok
+23	maps/osm-kalmykiya/map.bin	Калмыкия	24754	120706	81756	64470	126429	34476	30707	30839	ok
+24	maps/osm-kaluzhskaya-oblast/map.bin	Калужская область	148379	156967	81840	169014	313830	35498	32718	38029	ok
+25	maps/osm-kamchatskiy-kray/map.bin	Камчатский край	10962	130560	81475	43703	204619	46486	38828	39206	ok
+26	maps/osm-karachaevo-cherkesiya/map.bin	Карачаево-Черкесия	36342	126188	81263	63872	162577	38591	34595	41821	ok
+27	maps/osm-kareliya/map.bin	Карелия	46154	140730	82284	96135	222423	33253	32292	33766	ok
+28	maps/osm-kemerovskaya-oblast/map.bin	Кемеровская область	285407	119470	82211	308521	126039	36227	33046	33046	ok
+29	maps/osm-kirovskaya-oblast/map.bin	Кировская область	182004	113000	83036	214474	112671	34119	33038	33424	ok
+30	maps/OSM-KOMI/map.bin	Коми	94574	100087	82263	92665	221130	51992	48306	55065	ok
+31	maps/osm-kostromskaya-oblast/map.bin	Костромская область	50803	138535	81970	88026	178648	39669	34525	36217	ok
+32	maps/osm-krasnodarskiy-kray/map.bin	Краснодарский край	1168747	111746	82915	745813	265356	47649	37839	40908	ok
+33	maps/osm-krasnoyarskiy-kray-sever/map.bin	Красноярский край север	2189	98572	81270	18578	79573	34865	33895	33895	ok
+34	maps/osm-krasnoyarskiy-kray-yug/map.bin	Красноярский край юг	160193	138750	83651	272900	251755	35243	32323	44714	ok
+35	maps/OSM-KRYM/map.bin	Крым	64622	126401	81733	243640	209718	46626	36357	41672	ok
+36	maps/osm-kurganskaya-oblast/map.bin	Курганская область	108859	128131	82321	134051	97371	33923	33684	34295	ok
+37	maps/osm-kurskaya-oblast/map.bin	Курская область	75676	105175	81836	137339	256590	41114	29518	41088	ok
+38	maps/osm-leningradskaya-oblast/map.bin	Ленинградская область	298580	113057	82831	661279	286389	101896	40651	41914	ok
+39	maps/osm-lipetskaya-oblast/map.bin	Липецкая область	82570	132091	81780	117074	115853	42674	35976	35976	ok
+40	maps/osm-magadanskaya-oblast/map.bin	Магаданская область	5488	114121	81671	39082	221369	39891	34219	35738	ok
+41	maps/osm-mariy-el/map.bin	Марий Эл	45820	138935	81633	104094	104438	34522	33562	33562	ok
+42	maps/MORDOVIA/map.bin	Мордовия	96559	130921	98507	111024	384368	49771	43849	45124	ok
+43	maps/MOSCOW/map.bin	Москва и область	824449	172503	98506	1365277	791445	82032	72606	85964	ok
+44	maps/osm-murmanskaya-oblast/map.bin	Мурманская область	16470	104562	81670	48583	222471	34949	32568	36771	ok
+45	maps/osm-nenetskiy-avtonomnyy-okr/map.bin	Ненецкий автономный округ	2777	95003	81273	20185	54780	12237	12237	12237	ok
+46	maps/osm-nizhegorodskaya-oblast/map.bin	Нижегородская область	335751	145722	82693	341195	302615	83953	32243	51731	ok
+47	maps/osm-novgorodskaya-oblast/map.bin	Новгородская область	84707	140649	82204	136281	190395	33285	31572	32668	ok
+48	maps/osm-novosibirskaya-oblast/map.bin	Новосибирская область	190001	131270	83284	238162	152543	42835	39534	40731	ok
+49	maps/osm-omskaya-oblast/map.bin	Омская область	106082	146755	82824	166869	217571	47296	30515	32045	ok
+50	maps/osm-orenburgskaya-oblast/map.bin	Оренбургская область	219078	126222	83170	308479	214076	38132	31597	36855	ok
+51	maps/osm-orlovskaya-oblast/map.bin	Орловская область	44378	142995	81780	88420	201658	35204	31608	35616	ok
+52	maps/PENZA/map.bin	Пензенская область	106546	168830	98507	142284	420120	34046	27828	33073	ok
+53	maps/osm-permskiy-kray/map.bin	Пермский край	263917	148697	82907	325774	361816	33367	32453	39037	ok
+54	maps/osm-primorskiy-kray/map.bin	Приморский край	186749	113525	82311	204306	435710	39624	31530	37751	ok
+55	maps/osm-pskovskaya-oblast/map.bin	Псковская область	64471	157437	82320	129325	239697	38299	35773	35830	ok
+56	maps/osm-respublika-altay/map.bin	Республика Алтай	22538	94624	81661	59376	134472	25671	25420	26668	ok
+57	maps/osm-rostovskaya-oblast/map.bin	Ростовская область	563557	151299	83034	518435	221503	36652	32155	36328	ok
+58	maps/RYAZAN/map.bin	Рязанская область	56345	134047	98508	117599	415182	40197	34920	41378	ok
+59	maps/SAMARA/map.bin	Самарская область	300583	144879	98507	337185	465677	62378	54528	66886	ok
+60	maps/osm-sankt-peterburg/map.bin	Санкт-Петербург	117035	97658	81356	193219	174848	31085	31092	35936	ok
+61	maps/osm-saratovskaya-oblast/map.bin	Саратовская область	158493	143928	82829	266365	283543	32241	30494	30827	ok
+62	maps/osm-sakhalinskaya-oblast/map.bin	Сахалинская область	26184	115715	81685	81048	263725	36168	34362	38289	ok
+63	maps/osm-sverdlovskaya-oblast/map.bin	Свердловская область	439263	116150	83043	394304	172368	32715	32632	35648	ok
+64	maps/osm-sevastopol/map.bin	Севастополь	26116	102821	81099	81375	303550	108076	62255	103921	ok
+65	maps/osm-severnaya-osetiya-alaniy/map.bin	Северная Осетия — Алания	49019	105243	81272	72865	229088	37615	34401	40409	ok
+66	maps/osm-smolenskaya-oblast/map.bin	Смоленская область	96431	160263	82197	160729	178147	30407	29684	29958	ok
+67	maps/osm-stavropol-skiy-kray/map.bin	Ставропольский край	296058	131544	82090	251565	220104	51081	35380	51728	ok
+68	maps/SYZRAN/map.bin	Сызрань	17556	127248	98506	31008	341039	32163	29720	30887	ok
+69	maps/osm-tambovskaya-oblast/map.bin	Тамбовская область	60472	127092	81846	112422	130319	36522	36269	36808	ok
+70	maps/osm-tatarstan/map.bin	Татарстан	335369	161136	82649	395682	406698	42444	34336	44058	ok
+71	maps/osm-tverskaya-oblast/map.bin	Тверская область	125083	169433	82827	283037	349190	39282	34256	37991	ok
+72	maps/TOLYATTI/map.bin	Тольятти	13850	144645	98507	25706	382824	38910	34374	39619	ok
+73	maps/osm-tomskaya-oblast/map.bin	Томская область	63935	149318	82064	121206	217360	35246	32789	37482	ok
+74	maps/osm-tul-skaya-oblast/map.bin	Тульская область	77997	151767	81783	143347	204255	73760	33538	33538	ok
+75	maps/OSM-TYVA/map.bin	Тыва	44414	116077	81436	52908	167833	31812	31812	34252	ok
+76	maps/osm-tyumenskaya-oblast/map.bin	Тюменская область	168592	127407	82445	199643	422525	37414	33820	37397	ok
+77	maps/osm-udmurtiya/map.bin	Удмуртия	124904	116257	81932	190022	260436	42133	35692	37918	ok
+78	maps/ulyanovsk/map.bin	Ульяновская область	82429	151270	98509	138221	729291	102058	92468	103327	ok
+79	maps/osm-khabarovskiy-kray-sever/map.bin	Хабаровский край север	2310	83065	81150	18183	59934	28564	24616	24616	ok
+80	maps/osm-khabarovskiy-kray-yug/map.bin	Хабаровский край юг	105933	134327	81975	149428	187572	35261	35187	41333	ok
+81	maps/osm-khakasiya/map.bin	Хакасия	37799	124089	81637	88010	87468	37305	37305	37829	ok
+82	maps/osm-khanty-mansiyskiy-ao-yug/map.bin	Ханты-Мансийский АО — Югра	99317	121765	82108	116105	240013	39489	32854	41019	ok
+83	maps/osm-chelyabinskaya-oblast/map.bin	Челябинская область	373752	153868	82692	322994	268305	36757	35318	36345	ok
+84	maps/osm-chechenskaya-respublika/map.bin	Чеченская Республика	12474	106747	81452	134425	103967	38635	38635	45204	ok
+85	maps/osm-chuvashiya/map.bin	Чувашия	88751	145477	81461	141660	194856	41560	35155	36855	ok
+86	maps/osm-chukotka-vostok/map.bin	Чукотка восток	678	80419	81232	17037	46841	23843	23843	23843	ok
+87	maps/osm-chukotka-zapad/map.bin	Чукотка запад	1219	76957	81772	25896	94224	29998	29907	30872	ok
+88	maps/osm-yakutiya-vostok/map.bin	Якутия восток	1857	74460	81545	28395	71449	20312	20072	20072	ok
+89	maps/osm-yakutiya-severo-vostok/map.bin	Якутия северо-восток	485	96957	81263	17971	46351	15809	15809	15809	ok
+90	maps/osm-yakutiya-severo-zapad/map.bin	Якутия северо-запад	968	92420	81560	21609	56946	12867	12727	12727	ok
+91	maps/osm-yakutiya-yug/map.bin	Якутия юг	32559	118368	82178	93904	149448	41173	38756	38756	ok
+92	maps/osm-yakutiya-yugo-zapad/map.bin	Якутия юго-запад	6705	90776	81789	44802	134133	31728	30753	30753	ok
+93	maps/osm-yamalo-nenetskiy-ao/map.bin	Ямало-Ненецкий АО	19787	96655	81551	43014	213678	35053	33442	34760	ok
+94	maps/osm-yaroslavskaya-oblast/map.bin	Ярославская область	76839	153124	81857	139342	152090	34082	32777	34277	ok

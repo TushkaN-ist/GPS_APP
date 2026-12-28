@@ -1,0 +1,12 @@
+Mode 1 winter road files 46, shared 41
+Mode 1 BDR2 ferries 2, forward-only 0, backward-only 0, seasonal 0, antimeridian 2
+Verified 11096 ports, 1847026 matrix cells (1011235 reachable), 487771+486643 labels. m5 core 81 regions, 10034 ports.
+Unconnected regions: osm-arkhangel-skaya-obl-seve, osm-chukotka-vostok, osm-chukotka-zapad, osm-kamchatskiy-kray, osm-magadanskaya-oblast, osm-yakutiya-severo-vostok
+Mode 2 winter road files 60, shared 27
+Mode 2 BDR2 ferries 1, forward-only 0, backward-only 0, seasonal 0, antimeridian 2
+Verified 13966 ports, 2755722 matrix cells (1719476 reachable), 1535065+1542418 labels. m5 core 79 regions, 12322 ports.
+Unconnected regions: osm-arkhangel-skaya-obl-seve, osm-chukotka-vostok, osm-chukotka-zapad, osm-kaliningradskaya-oblast, osm-kamchatskiy-kray, osm-magadanskaya-oblast, osm-sevastopol, osm-yakutiya-severo-vostok
+Mode 4 winter road files 60, shared 27
+Mode 4 BDR1 ferries 0, forward-only 0, backward-only 0, seasonal 0, antimeridian 2
+Verified 13974 ports, 2756044 matrix cells (1699360 reachable), 1153714+1158578 labels. m5 core 78 regions, 12292 ports.
+Unconnected regions: osm-arkhangel-skaya-obl-seve, osm-chukotka-vostok, osm-chukotka-zapad, osm-kaliningradskaya-oblast, osm-kamchatskiy-kray, osm-magadanskaya-oblast, osm-sakhalinskaya-oblast, osm-sevastopol, osm-yakutiya-severo-vostok

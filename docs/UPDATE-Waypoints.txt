@@ -1,0 +1,41 @@
+GPS Vector 0.21 · Промежуточные точки
+
+Установите обновление поверх готовой сборки с картами. Скопируйте
+содержимое GPS_VEC в папку, где уже расположен EBOOT.PBP навигатора.
+Обычно это PSP/GAME/GPS_VEC или PSP/GAME/GPS_APP. Не создавайте внутри
+неё вторую папку GPS_VEC. Устанавливайте это обновление последним.
+Карты, адресные индексы и голоса в этот архив не входят.
+
+На карте удерживайте START или нажмите квадрат, затем START.
+Выберите «Добавить точку» или строку финиша и нажмите крест.
+Для другого региона сначала выберите «Другая карта». Укажите место
+на карте, через поиск адреса, избранное, историю или координаты GPS.
+Для координат WGS 84 выберите знак или цифру стрелками влево и вправо.
+Стрелки вверх и вниз меняют значение. Крест подтверждает выбор.
+
+Добавьте до восьми промежуточных точек. В списке L и R меняют порядок,
+квадрат удаляет выбранную точку, круг отменяет правки. START строит
+маршрут. Треугольник строит маршрут от позиции GPS. При включённом GPS
+START также использует приёмник. При выключенном GPS без заданного
+старта маршрут начинается в центре карты.
+
+На экране виден текущий участок, расстояние учитывает и последующие
+точки. После проезда каждой точки навигатор продолжает путь сам.
+
+English
+
+Install last, after your map packages. Copy the contents of GPS_VEC
+into the navigator folder that already contains EBOOT.PBP. This update
+does not include maps or voice files.
+
+Hold START on the map or press Square, then START. Select Add a stop
+or Choose destination. For a different map, select Another map first.
+Use the map, address search, favorites, history or GPS coordinates.
+In decimal WGS 84 coordinates, Left and Right select a digit or sign.
+Up and Down change it. Cross confirms your selection.
+
+Add up to eight stops. Use L and R to reorder them, Square to remove
+a stop or Circle to discard changes. START plans the route. Triangle
+uses your GPS position. If the receiver is already on, START also uses
+GPS. With GPS off and no start pin, the map center is the start.
+Guidance advances automatically. Distance includes all remaining legs.

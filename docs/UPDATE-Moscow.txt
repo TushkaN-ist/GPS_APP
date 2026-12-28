@@ -1,0 +1,28 @@
+GPS Vector 0.21 · Адресный поиск Москвы и Московской области
+
+Для штатного комплекта М5 версии 0.21. Для отдельно экспортированной
+Москвы нужен повторный экспорт с новой версией Map Exporter.
+
+Закройте GPS Vector. В PSP/GAME/GPS_VEC или в папке GPS_VEC для PPSSPP
+замените два файла, сохраняя структуру каталогов.
+
+    EBOOT.PBP
+    maps/moscow/addresses.bin
+
+Сохраните остальные файлы и папки. В архиве нет личных настроек,
+голосов, истории и избранного.
+
+Если у нескольких зданий один номер, введите только номер. Например,
+16[1/3] обозначает первый из трёх найденных вариантов дома 16.
+Выберите вариант крестом, проверьте метку и при необходимости
+вернитесь к списку кнопкой круга.
+
+English
+For the bundled GPS Vector 0.21 M5 maps only. Close the app and copy
+EBOOT.PBP and maps/moscow/addresses.bin into GPS_VEC. Keep the rest
+of the installation intact. Re-export custom maps with Map Exporter.
+Search by house number alone. In 16[1/3], the suffix marks the first
+of three locations for house 16. Press Cross to preview a location
+or Circle to return to the list.
+
+© OpenStreetMap contributors · ODbL 1.0 · MAP-LICENSE.txt

@@ -1,0 +1,88 @@
+﻿Дорожная сеть;Идентификатор;Авто, узлов;Авто, связаны с М5;Пешком, узлов;Пешком, связаны с М5;Велосипед, узлов;Велосипед, связаны с М5
+М5;m5;384;382;384;383;384;382
+Адыгея;osm-adygeya;40;40;40;40;40;40
+Алтайский край;osm-altayskiy-kray;89;86;120;116;120;116
+Амурская область;osm-amurskaya-oblast;135;116;194;135;194;135
+Архангельская обл. север;osm-arkhangel-skaya-obl-seve;27;0;27;0;27;0
+Архангельская обл. юг;osm-arkhangel-skaya-obl-yug;146;111;190;154;190;154
+Астраханская область;osm-astrakhanskaya-oblast;68;66;80;79;80;79
+Башкортостан;osm-bashkortostan;230;229;236;236;236;236
+Белгородская область;osm-belgorodskaya-oblast;80;79;80;79;80;79
+Брянская область;osm-bryanskaya-oblast;153;151;161;159;161;159
+Бурятия;osm-buryatiya;70;60;120;113;119;110
+Чеченская Республика;osm-chechenskaya-respublika;113;111;127;126;127;126
+Челябинская область;osm-chelyabinskaya-oblast;148;148;160;160;160;160
+Чукотка восток;osm-chukotka-vostok;2;0;2;0;2;0
+Чукотка запад;osm-chukotka-zapad;18;0;71;0;71;0
+Чувашия;osm-chuvashiya;144;144;139;139;139;139
+Дагестан;osm-dagestan;111;111;120;120;120;120
+Еврейская автономная область;osm-evreyskaya-avtonomnaya-o;65;47;79;63;80;64
+Ингушетия;osm-ingushetiya;88;86;93;93;95;95
+Иркутская область;osm-irkutskaya-oblast;85;79;136;116;136;109
+Ивановская область;osm-ivanovskaya-oblast;151;148;160;160;160;160
+Кабардино-Балкария;osm-kabardino-balkariya;110;109;134;134;134;134
+Калининградская область;osm-kaliningradskaya-oblast;1;1;0;0;0;0
+Калмыкия;osm-kalmykiya;176;176;200;199;200;199
+Калужская область;osm-kaluzhskaya-oblast;176;176;193;191;193;191
+Камчатский край;osm-kamchatskiy-kray;9;0;67;0;67;0
+Карачаево-Черкесия;osm-karachaevo-cherkesiya;91;90;120;120;120;120
+Карелия;osm-kareliya;92;88;160;153;160;152
+Кемеровская область;osm-kemerovskaya-oblast;163;161;240;236;240;236
+Хабаровский край север;osm-khabarovskiy-kray-sever;64;36;189;12;189;12
+Хабаровский край юг;osm-khabarovskiy-kray-yug;95;70;160;101;160;101
+Хакасия;osm-khakasiya;69;68;128;114;123;109
+Ханты-Мансийский АО — Югра;osm-khanty-mansiyskiy-ao-yug;130;107;200;192;199;189
+Кировская область;osm-kirovskaya-oblast;300;299;360;354;360;354
+Коми;osm-komi;141;111;260;223;259;220
+Костромская область;osm-kostromskaya-oblast;167;167;200;197;200;197
+Краснодарский край;osm-krasnodarskiy-kray;149;147;163;163;167;163
+Красноярский край север;osm-krasnoyarskiy-kray-sever;33;17;107;73;107;73
+Красноярский край юг;osm-krasnoyarskiy-kray-yug;162;146;318;303;318;303
+Крым;osm-krym;48;45;43;3;47;3
+Курганская область;osm-kurganskaya-oblast;116;114;120;119;120;119
+Курская область;osm-kurskaya-oblast;182;178;192;189;192;189
+Ленинградская область;osm-leningradskaya-oblast;180;176;184;178;190;181
+Липецкая область;osm-lipetskaya-oblast;210;208;222;221;221;220
+Магаданская область;osm-magadanskaya-oblast;64;47;114;0;114;0
+Марий Эл;osm-mariy-el;142;142;160;160;160;160
+Мурманская область;osm-murmanskaya-oblast;26;25;40;38;40;38
+Ненецкий автономный округ;osm-nenetskiy-avtonomnyy-okr;63;21;83;58;83;58
+Нижегородская область;osm-nizhegorodskaya-oblast;229;228;266;263;266;263
+Новгородская область;osm-novgorodskaya-oblast;152;152;154;153;154;153
+Новосибирская область;osm-novosibirskaya-oblast;130;126;160;159;160;159
+Омская область;osm-omskaya-oblast;77;77;112;85;112;85
+Оренбургская область;osm-orenburgskaya-oblast;149;148;158;158;158;158
+Орловская область;osm-orlovskaya-oblast;183;183;201;200;201;200
+Пермский край;osm-permskiy-kray;181;172;192;185;192;185
+Приморский край;osm-primorskiy-kray;25;14;40;23;40;23
+Псковская область;osm-pskovskaya-oblast;130;129;153;150;153;150
+Республика Алтай;osm-respublika-altay;49;49;133;119;128;114
+Ростовская область;osm-rostovskaya-oblast;150;149;182;181;182;181
+Сахалинская область;osm-sakhalinskaya-oblast;1;1;1;1;0;0
+Санкт-Петербург;osm-sankt-peterburg;41;41;28;26;34;30
+Саратовская область;osm-saratovskaya-oblast;118;118;158;158;158;158
+Севастополь;osm-sevastopol;39;37;40;0;40;0
+Северная Осетия — Алания;osm-severnaya-osetiya-alaniy;125;125;136;136;138;138
+Смоленская область;osm-smolenskaya-oblast;165;165;183;182;183;182
+Ставропольский край;osm-stavropol-skiy-kray;238;237;284;283;284;283
+Свердловская область;osm-sverdlovskaya-oblast;198;196;256;255;256;255
+Тамбовская область;osm-tambovskaya-oblast;136;136;149;149;149;149
+Татарстан;osm-tatarstan;273;272;270;270;270;270
+Томская область;osm-tomskaya-oblast;116;97;223;192;223;192
+Тульская область;osm-tul-skaya-oblast;152;152;149;149;149;149
+Тверская область;osm-tverskaya-oblast;229;228;230;228;230;228
+Тюменская область;osm-tyumenskaya-oblast;129;128;191;185;191;185
+Тыва;osm-tyva;32;29;169;156;168;153
+Удмуртия;osm-udmurtiya;156;156;160;160;160;160
+Владимирская область;osm-vladimirskaya-oblast;145;142;147;147;147;145
+Волгоградская область;osm-volgogradskaya-oblast;168;165;200;199;200;199
+Вологодская область;osm-vologodskaya-oblast;256;255;320;319;320;319
+Воронежская область;osm-voronezhskaya-oblast;233;232;280;279;279;278
+Якутия северо-восток;osm-yakutiya-severo-vostok;38;0;76;0;76;0
+Якутия северо-запад;osm-yakutiya-severo-zapad;78;19;150;50;150;50
+Якутия восток;osm-yakutiya-vostok;85;42;154;11;154;11
+Якутия юг;osm-yakutiya-yug;168;104;191;82;191;82
+Якутия юго-запад;osm-yakutiya-yugo-zapad;145;127;186;131;186;131
+Ямало-Ненецкий АО;osm-yamalo-nenetskiy-ao;86;51;160;143;160;143
+Ярославская область;osm-yaroslavskaya-oblast;195;191;205;205;205;204
+Забайкальский край;osm-zabaykal-skiy-kray;106;102;119;112;119;107

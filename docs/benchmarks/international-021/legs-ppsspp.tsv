@@ -1,0 +1,141 @@
+suite	id	part	parts	area	next	points	shape_crc32	dm	onward_dm	houses	switch_us	arena	seam_cm	lat_e6	lon_e6	status
+country_filter	aktobe-astana	1	2	osm-kazakhstan-zapad	osm-kazakhstan-severo-vostok	4440	51c32c42	9700365	4288618	342148	719671	2971648	66	52030891	66102279	ok
+country_filter	aktobe-astana	2	2	osm-kazakhstan-severo-vostok		2486	3d81982a	4288618	0	383811	0	3987456	0	51168911	71448923	ok
+country_filter	astana-aktobe	1	2	osm-kazakhstan-severo-vostok	osm-kazakhstan-zapad	2464	7680e8a8	4292866	9700995	383811	776202	3098624	66	52030885	66102282	ok
+country_filter	astana-aktobe	2	2	osm-kazakhstan-zapad		4426	240a5a9f	9700995	0	342148	0	4151296	0	50282786	57166913	ok
+country_filter	omsk-kurgan	1	3	osm-omskaya-oblast	osm-tyumenskaya-oblast	1457	7ab9f8b4	1891573	4540733	106082	415084	2938880	54	55985481	71481905	ok
+country_filter	omsk-kurgan	2	3	osm-tyumenskaya-oblast	osm-kurganskaya-oblast	1935	dcf6dfae	2665897	1874836	168592	333328	3991552	90	55538656	67902357	ok
+country_filter	omsk-kurgan	3	3	osm-kurganskaya-oblast		1156	ca7c78ae	1874836	0	108859	0	2938880	0	55440999	65340926	ok
+country_filter	kurgan-omsk	1	3	osm-kurganskaya-oblast	osm-tyumenskaya-oblast	1180	eb65cb46	1871844	4552662	108859	418042	2938880	90	55538663	67902362	ok
+country_filter	kurgan-omsk	2	3	osm-tyumenskaya-oblast	osm-omskaya-oblast	1902	7f575ef7	2663117	1889545	168592	487632	3991552	54	55985476	71481905	ok
+country_filter	kurgan-omsk	3	3	osm-omskaya-oblast		1450	6a888cf8	1889545	0	106082	0	2938880	0	54984987	73368022	ok
+country_filter	astana-almaty	1	2	osm-kazakhstan-severo-vostok	osm-kazakhstan-yugo-vostok	2900	cc7f2a74	3942171	8052797	383811	1132310	3651584	18	48261994	73786717	ok
+country_filter	astana-almaty	2	2	osm-kazakhstan-yugo-vostok		4906	abadc561	8052797	0	556886	0	4700160	0	43238288	76946076	ok
+country_filter	almaty-astana	1	2	osm-kazakhstan-yugo-vostok	osm-kazakhstan-severo-vostok	4161	1f6e9efa	6497728	5419185	556886	938515	4655104	11	47132997	74865773	ok
+country_filter	almaty-astana	2	2	osm-kazakhstan-severo-vostok		3574	f545f252	5419185	0	383811	0	5707776	0	51168911	71448923	ok
+country_filter	omsk-almaty	1	3	osm-omskaya-oblast	osm-kazakhstan-severo-vostok	1361	4b06c38e	2055178	15446248	106082	1007073	3295232	60	53431618	74336842	ok
+country_filter	omsk-almaty	2	3	osm-kazakhstan-severo-vostok	osm-kazakhstan-yugo-vostok	4476	77091b69	7393451	8052797	383811	1132279	4347904	18	48261994	73786717	ok
+country_filter	omsk-almaty	3	3	osm-kazakhstan-yugo-vostok		4906	abadc561	8052797	0	556886	0	6510592	0	43238288	76946076	ok
+country_filter	almaty-omsk	1	3	osm-kazakhstan-yugo-vostok	osm-kazakhstan-severo-vostok	4161	1f6e9efa	6497728	10903219	556886	1059309	4466688	11	47132997	74865773	ok
+country_filter	almaty-omsk	2	3	osm-kazakhstan-severo-vostok	osm-omskaya-oblast	5108	79fc96ca	8848476	2054743	383811	467556	5515264	60	53431613	74336845	ok
+country_filter	almaty-omsk	3	3	osm-omskaya-oblast		1356	fe0ee5dc	2054743	0	106082	0	4200448	0	54984987	73368022	ok
+demo	smolensk-minsk	1	2	osm-smolenskaya-oblast	osm-belarus	653	7afef2b7	708386	2541700	96431	1400149	6580224	85	54689802	31053452	ok
+demo	smolensk-minsk	2	2	osm-belarus		2080	fa00ad00	2541700	0	1108877	0	6240256	0	53901932	27561617	ok
+demo	minsk-smolensk	1	2	osm-belarus	osm-smolenskaya-oblast	2109	a8addacd	2544071	704996	1108877	331782	6236160	44	54689697	31052849	ok
+demo	minsk-smolensk	2	2	osm-smolenskaya-oblast		651	4e5508c2	704996	0	96431	0	7292928	0	54782687	32044115	ok
+demo	orenburg-aktobe	1	2	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1048	a0890c96	1467551	1215351	219078	521381	4802560	52	50882166	55987184	ok
+demo	orenburg-aktobe	2	2	osm-kazakhstan-zapad		972	5712e24f	1215351	0	342148	0	3184640	0	50282786	57166913	ok
+demo	aktobe-orenburg	1	2	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	970	dd0b5156	1216912	1467465	342148	515608	3037184	52	50882166	55987191	ok
+demo	aktobe-orenburg	2	2	osm-orenburgskaya-oblast		1042	6dc0f242	1467465	0	219078	0	4093952	0	51767578	55095087	ok
+demo	minsk-aktobe	1	9	osm-belarus	osm-smolenskaya-oblast	3074	27d3d589	3417746	20106117	1108877	288298	5580800	81	53756899	32233365	ok
+demo	minsk-aktobe	2	9	osm-smolenskaya-oblast	osm-bryanskaya-oblast	548	98a1996f	818423	19287694	96431	431321	6629376	108	53741697	33284437	ok
+demo	minsk-aktobe	3	9	osm-bryanskaya-oblast	osm-orlovskaya-oblast	1684	9a6d83b4	1688181	17599513	98207	384390	2586624	89	53040193	35313332	ok
+demo	minsk-aktobe	4	9	osm-orlovskaya-oblast	osm-lipetskaya-oblast	2084	f053d88e	2043694	15555819	44378	428936	3643392	25	52719194	37895154	ok
+demo	minsk-aktobe	5	9	osm-lipetskaya-oblast	osm-tambovskaya-oblast	1626	54d3deb2	1575611	13980208	82570	409808	2586624	20	52585732	39955404	ok
+demo	minsk-aktobe	6	9	osm-tambovskaya-oblast	m5	1958	ae72f867	2260962	11719246	60472	996293	3643392	44	52527197	43005152	ok
+demo	minsk-aktobe	7	9	m5	osm-saratovskaya-oblast	182	1a23e91b	249473	11469773	106546	707878	2586624	54	52409450	43234792	ok
+demo	minsk-aktobe	8	9	osm-saratovskaya-oblast	osm-kazakhstan-zapad	4596	befa6052	6170443	5299330	158493	633456	3643392	47	51116452	50848682	ok
+demo	minsk-aktobe	9	9	osm-kazakhstan-zapad		2401	5aae2249	5299330	0	342148	0	4696064	0	50282786	57166913	ok
+demo	aktobe-minsk	1	9	osm-kazakhstan-zapad	osm-saratovskaya-oblast	2403	f2dcb93d	5305735	18230940	342148	719042	5822464	47	51116455	50848677	ok
+demo	aktobe-minsk	2	9	osm-saratovskaya-oblast	m5	4627	b8f8ed2e	6169061	12061879	158493	996191	5822464	54	52409445	43234792	ok
+demo	aktobe-minsk	3	9	m5	osm-tambovskaya-oblast	195	cd00c698	250933	11810946	106546	403332	5822464	44	52527201	43005154	ok
+demo	aktobe-minsk	4	9	osm-tambovskaya-oblast	osm-lipetskaya-oblast	1965	cdf7a84c	2261146	9549800	60472	391573	5822464	20	52585731	39955407	ok
+demo	aktobe-minsk	5	9	osm-lipetskaya-oblast	osm-orlovskaya-oblast	1440	aae13eaa	1569507	7980293	82570	382632	5822464	25	52719194	37895150	ok
+demo	aktobe-minsk	6	9	osm-orlovskaya-oblast	osm-bryanskaya-oblast	2075	3940a26d	2043258	5937035	44378	435777	5822464	89	53040188	35313342	ok
+demo	aktobe-minsk	7	9	osm-bryanskaya-oblast	osm-smolenskaya-oblast	1706	1175d1c1	1694152	4242883	98207	288375	5822464	108	53741702	33284451	ok
+demo	aktobe-minsk	8	9	osm-smolenskaya-oblast	osm-belarus	565	cb0ea158	823714	3419169	96431	1537408	5822464	81	53756905	32233372	ok
+demo	aktobe-minsk	9	9	osm-belarus		3123	e26bd1ce	3419169	0	1108877	0	5822464	0	53901932	27561617	ok
+demo	moscow-minsk	1	3	m5	osm-smolenskaya-oblast	1277	9d7c0529	1550444	5558352	824449	441289	8435712	39	55491448	35351786	ok
+demo	moscow-minsk	2	3	osm-smolenskaya-oblast	osm-belarus	1910	6d2ca144	3016652	2541700	96431	1400148	6637568	85	54689802	31053452	ok
+demo	moscow-minsk	3	3	osm-belarus		2080	fa00ad00	2541700	0	1108877	0	6637568	0	53901932	27561617	ok
+demo	minsk-moscow	1	3	osm-belarus	osm-smolenskaya-oblast	2109	a8addacd	2544071	4567786	1108877	446600	5818368	44	54689697	31052849	ok
+demo	minsk-moscow	2	3	osm-smolenskaya-oblast	m5	1888	024a4a78	2996373	1571413	96431	2302050	6871040	29	55491490	35319533	ok
+demo	minsk-moscow	3	3	m5		1309	68612de8	1571413	0	824449	0	5519360	0	55752812	37611286	ok
+gps	smolensk-minsk	1	2	osm-smolenskaya-oblast	osm-belarus	653	7afef2b7	708386	2541700	96431	1400283	6580224	85	54689802	31053452	ok
+gps	smolensk-minsk	2	2	osm-belarus		2080	fa00ad00	2541700	0	1108877	0	6240256	0	53901932	27561617	ok
+gps	minsk-smolensk	1	2	osm-belarus	osm-smolenskaya-oblast	2109	a8addacd	2544071	704996	1108877	331977	6236160	44	54689697	31052849	ok
+gps	minsk-smolensk	2	2	osm-smolenskaya-oblast		651	4e5508c2	704996	0	96431	0	7292928	0	54782687	32044115	ok
+gps	orenburg-aktobe	1	2	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1048	a0890c96	1467551	1215351	219078	521540	2959360	52	50882166	55987184	ok
+gps	orenburg-aktobe	2	2	osm-kazakhstan-zapad		972	5712e24f	1215351	0	342148	0	4012032	0	50282786	57166913	ok
+gps	aktobe-orenburg	1	2	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	970	dd0b5156	1216912	1467465	342148	515612	3819520	52	50882166	55987191	ok
+gps	aktobe-orenburg	2	2	osm-orenburgskaya-oblast		1042	6dc0f242	1467465	0	219078	0	4876288	0	51767578	55095087	ok
+gps	minsk-almaty	1	10	osm-belarus	osm-smolenskaya-oblast	3074	27d3d589	3417746	41479672	1108877	288356	6281216	81	53756899	32233365	ok
+gps	minsk-almaty	2	10	osm-smolenskaya-oblast	osm-bryanskaya-oblast	548	98a1996f	818423	40661249	96431	431232	7329792	108	53741697	33284437	ok
+gps	minsk-almaty	3	10	osm-bryanskaya-oblast	osm-orlovskaya-oblast	1684	9a6d83b4	1688181	38973068	98207	384455	6043648	89	53040193	35313332	ok
+gps	minsk-almaty	4	10	osm-orlovskaya-oblast	osm-lipetskaya-oblast	2084	f053d88e	2043694	36929374	44378	428943	3647488	25	52719194	37895154	ok
+gps	minsk-almaty	5	10	osm-lipetskaya-oblast	osm-tambovskaya-oblast	1626	54d3deb2	1575611	35353763	82570	409761	2586624	20	52585732	39955404	ok
+gps	minsk-almaty	6	10	osm-tambovskaya-oblast	m5	1958	ae72f867	2260962	33092801	60472	996086	3643392	44	52527197	43005152	ok
+gps	minsk-almaty	7	10	m5	osm-saratovskaya-oblast	182	1a23e91b	249473	32843328	106546	708138	2586624	54	52409450	43234792	ok
+gps	minsk-almaty	8	10	osm-saratovskaya-oblast	osm-kazakhstan-zapad	4596	befa6052	6170443	26672885	158493	1185839	3643392	47	51116452	50848682	ok
+gps	minsk-almaty	9	10	osm-kazakhstan-zapad	osm-kazakhstan-yugo-vostok	8364	bbe8c64f	17380511	9292374	342148	1400821	4696064	55	44097411	67072628	ok
+gps	minsk-almaty	10	10	osm-kazakhstan-yugo-vostok		6239	d7d67c62	9292374	0	556886	0	5748736	0	43238288	76946076	ok
+gps	almaty-minsk	1	10	osm-kazakhstan-yugo-vostok	osm-kazakhstan-zapad	6474	5818ab88	9282572	35611041	556886	1175292	4716544	74	44097514	67072688	ok
+gps	almaty-minsk	2	10	osm-kazakhstan-zapad	osm-saratovskaya-oblast	8308	25d50e0e	17380101	18230940	342148	719269	5765120	47	51116455	50848677	ok
+gps	almaty-minsk	3	10	osm-saratovskaya-oblast	m5	4627	b8f8ed2e	6169061	12061879	158493	996309	3811328	54	52409445	43234792	ok
+gps	almaty-minsk	4	10	m5	osm-tambovskaya-oblast	195	cd00c698	250933	11810946	106546	403485	2586624	44	52527201	43005154	ok
+gps	almaty-minsk	5	10	osm-tambovskaya-oblast	osm-lipetskaya-oblast	1965	cdf7a84c	2261146	9549800	60472	391662	3643392	20	52585731	39955407	ok
+gps	almaty-minsk	6	10	osm-lipetskaya-oblast	osm-orlovskaya-oblast	1440	aae13eaa	1569507	7980293	82570	382858	2586624	25	52719194	37895150	ok
+gps	almaty-minsk	7	10	osm-orlovskaya-oblast	osm-bryanskaya-oblast	2075	3940a26d	2043258	5937035	44378	435813	3639296	89	53040188	35313342	ok
+gps	almaty-minsk	8	10	osm-bryanskaya-oblast	osm-smolenskaya-oblast	1706	1175d1c1	1694152	4242883	98207	288434	2586624	108	53741702	33284451	ok
+gps	almaty-minsk	9	10	osm-smolenskaya-oblast	osm-belarus	565	cb0ea158	823714	3419169	96431	1537349	3639296	81	53756905	32233372	ok
+gps	almaty-minsk	10	10	osm-belarus		3123	e26bd1ce	3419169	0	1108877	0	5580800	0	53901932	27561617	ok
+legacy	aktobe-astana	1	4	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	1048	d119be87	1375610	12001545	342148	502064	2971648	15	50982678	58431421	ok
+legacy	aktobe-astana	2	4	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1477	a7817ab0	2095732	9905813	219078	666033	3917824	2	51716419	60628520	ok
+legacy	aktobe-astana	3	4	osm-kazakhstan-zapad	osm-kazakhstan-severo-vostok	2650	7d6b57b8	5617195	4288618	342148	719776	2951168	66	52030891	66102279	ok
+legacy	aktobe-astana	4	4	osm-kazakhstan-severo-vostok		2486	3d81982a	4288618	0	383811	0	4003840	0	51168911	71448923	ok
+legacy	astana-aktobe	1	4	osm-kazakhstan-severo-vostok	osm-kazakhstan-zapad	2464	7680e8a8	4292866	9096333	383811	661035	5535744	66	52030885	66102282	ok
+legacy	astana-aktobe	2	4	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	2678	8289c0d8	5623826	3472507	342148	498593	4851712	2	51716419	60628520	ok
+legacy	astana-aktobe	3	4	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1486	a93e9a4e	2096727	1375780	219078	577256	3950592	15	50982678	58431419	ok
+legacy	astana-aktobe	4	4	osm-kazakhstan-zapad		1043	f947f626	1375780	0	342148	0	3950592	0	50282786	57166913	ok
+legacy	omsk-kurgan	1	3	osm-omskaya-oblast	osm-kazakhstan-severo-vostok	1116	731b4258	1681624	3856897	106082	553705	1882112	43	54918503	70807439	ok
+legacy	omsk-kurgan	2	3	osm-kazakhstan-severo-vostok	osm-kurganskaya-oblast	987	9929e5cd	1708420	2148477	383811	337754	2938880	41	55024148	68474151	ok
+legacy	omsk-kurgan	3	3	osm-kurganskaya-oblast		1357	c6e0ccf6	2148477	0	108859	0	3991552	0	55440999	65340926	ok
+legacy	kurgan-omsk	1	3	osm-kurganskaya-oblast	osm-kazakhstan-severo-vostok	1357	df7dd088	2143735	3389502	108859	555135	4876288	41	55024147	68474145	ok
+legacy	kurgan-omsk	2	3	osm-kazakhstan-severo-vostok	osm-omskaya-oblast	988	b05310b5	1710045	1679457	383811	396040	2938880	43	54918506	70807439	ok
+legacy	kurgan-omsk	3	3	osm-omskaya-oblast		1070	553ea9ab	1679457	0	106082	0	3995648	0	54984987	73368022	ok
+legacy	astana-almaty	1	2	osm-kazakhstan-severo-vostok	osm-kazakhstan-yugo-vostok	2900	cc7f2a74	3942171	8052797	383811	1132399	4798464	18	48261994	73786717	ok
+legacy	astana-almaty	2	2	osm-kazakhstan-yugo-vostok		4906	abadc561	8052797	0	556886	0	4798464	0	43238288	76946076	ok
+legacy	almaty-astana	1	2	osm-kazakhstan-yugo-vostok	osm-kazakhstan-severo-vostok	4161	1f6e9efa	6497728	5419185	556886	938720	5785600	11	47132997	74865773	ok
+legacy	almaty-astana	2	2	osm-kazakhstan-severo-vostok		3574	f545f252	5419185	0	383811	0	6838272	0	51168911	71448923	ok
+legacy	omsk-almaty	1	3	osm-omskaya-oblast	osm-kazakhstan-severo-vostok	1361	4b06c38e	2055178	15446248	106082	1007095	4798464	60	53431618	74336842	ok
+legacy	omsk-almaty	2	3	osm-kazakhstan-severo-vostok	osm-kazakhstan-yugo-vostok	4476	77091b69	7393451	8052797	383811	1132567	4798464	18	48261994	73786717	ok
+legacy	omsk-almaty	3	3	osm-kazakhstan-yugo-vostok		4906	abadc561	8052797	0	556886	0	4798464	0	43238288	76946076	ok
+legacy	almaty-omsk	1	3	osm-kazakhstan-yugo-vostok	osm-kazakhstan-severo-vostok	4161	1f6e9efa	6497728	10903219	556886	1059195	5076992	11	47132997	74865773	ok
+legacy	almaty-omsk	2	3	osm-kazakhstan-severo-vostok	osm-omskaya-oblast	5108	79fc96ca	8848476	2054743	383811	467739	4798464	60	53431613	74336845	ok
+legacy	almaty-omsk	3	3	osm-omskaya-oblast		1356	fe0ee5dc	2054743	0	106082	0	2938880	0	54984987	73368022	ok
+profiles	smolensk-minsk-foot	1	2	osm-smolenskaya-oblast	osm-belarus	599	4ad0f382	691388	2787220	96431	2071805	6678528	44	54689694	31052844	ok
+profiles	smolensk-minsk-foot	2	2	osm-belarus		3181	67950480	2787220	0	1108877	0	6760448	0	53902543	27561312	ok
+profiles	smolensk-minsk-bike	1	2	osm-smolenskaya-oblast	osm-belarus	1229	cd814291	861375	3390385	96431	2001433	2897920	85	54689802	31053452	ok
+profiles	smolensk-minsk-bike	2	2	osm-belarus		5800	837f3f39	3390385	0	1108877	0	6154240	0	53899434	27573434	ok
+profiles	minsk-smolensk-foot	1	2	osm-belarus	osm-smolenskaya-oblast	3181	60db63e7	2787220	691388	1108877	423932	6150144	44	54689697	31052849	ok
+profiles	minsk-smolensk-foot	2	2	osm-smolenskaya-oblast		599	2bf104fe	691388	0	96431	0	7206912	0	54782220	32044349	ok
+profiles	minsk-smolensk-bike	1	2	osm-belarus	osm-smolenskaya-oblast	5353	b070c977	3311312	855962	1108877	401520	6879232	44	54689697	31052849	ok
+profiles	minsk-smolensk-bike	2	2	osm-smolenskaya-oblast		1249	b3e62b90	855962	0	96431	0	7931904	0	54782687	32044115	ok
+profiles	orenburg-aktobe-foot	1	2	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1145	ba6c977b	1359551	1203644	219078	569845	2586624	52	50882166	55987184	ok
+profiles	orenburg-aktobe-foot	2	2	osm-kazakhstan-zapad		957	1e2caa69	1203644	0	342148	0	3639296	0	50282948	57166993	ok
+profiles	orenburg-aktobe-bike	1	2	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1290	f087ff62	1537793	1322756	219078	579118	3631104	52	50882166	55987184	ok
+profiles	orenburg-aktobe-bike	2	2	osm-kazakhstan-zapad		1134	88bf64cf	1322756	0	342148	0	4683776	0	50282786	57166913	ok
+profiles	aktobe-orenburg-foot	1	2	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	957	991c9548	1203644	1359551	342148	547671	5896192	52	50882166	55987191	ok
+profiles	aktobe-orenburg-foot	2	2	osm-orenburgskaya-oblast		1145	99637cc1	1359551	0	219078	0	5363712	0	51768009	55096847	ok
+profiles	aktobe-orenburg-bike	1	2	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	1134	9aaab0be	1323611	1548865	342148	564899	4982784	52	50882166	55987191	ok
+profiles	aktobe-orenburg-bike	2	2	osm-orenburgskaya-oblast		1312	49bbffc5	1548865	0	219078	0	4188160	0	51768728	55096255	ok
+without_by	orenburg-aktobe	1	2	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1048	a0890c96	1467551	1215351	219078	521382	4028672	52	50882166	55987184	ok
+without_by	orenburg-aktobe	2	2	osm-kazakhstan-zapad		972	5712e24f	1215351	0	342148	0	4028672	0	50282786	57166913	ok
+without_by	aktobe-orenburg	1	2	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	970	dd0b5156	1216912	1467465	342148	515530	2730240	52	50882166	55987191	ok
+without_by	aktobe-orenburg	2	2	osm-orenburgskaya-oblast		1042	6dc0f242	1467465	0	219078	0	3860736	0	51767578	55095087	ok
+without_by	omsk-petropavl	1	2	osm-omskaya-oblast	osm-kazakhstan-severo-vostok	1116	731b4258	1681624	1226940	106082	539016	2480384	43	54918503	70807439	ok
+without_by	omsk-petropavl	2	2	osm-kazakhstan-severo-vostok		727	882a9eff	1226940	0	383811	0	3479808	0	54870016	69139733	ok
+without_by	petropavl-omsk	1	2	osm-kazakhstan-severo-vostok	osm-omskaya-oblast	713	c9dacb5d	1226815	1679457	383811	396095	3623168	43	54918506	70807439	ok
+without_by	petropavl-omsk	2	2	osm-omskaya-oblast		1070	553ea9ab	1679457	0	106082	0	4589824	0	54984987	73368022	ok
+without_by	omsk-almaty	1	3	osm-omskaya-oblast	osm-kazakhstan-severo-vostok	1361	4b06c38e	2055178	15446248	106082	1007134	6228224	60	53431618	74336842	ok
+without_by	omsk-almaty	2	3	osm-kazakhstan-severo-vostok	osm-kazakhstan-yugo-vostok	4476	77091b69	7393451	8052797	383811	1132227	6228224	18	48261994	73786717	ok
+without_by	omsk-almaty	3	3	osm-kazakhstan-yugo-vostok		4906	abadc561	8052797	0	556886	0	4876544	0	43238288	76946076	ok
+without_by	almaty-omsk	1	3	osm-kazakhstan-yugo-vostok	osm-kazakhstan-severo-vostok	4161	1f6e9efa	6497728	10903219	556886	1058931	3852544	11	47132997	74865773	ok
+without_by	almaty-omsk	2	3	osm-kazakhstan-severo-vostok	osm-omskaya-oblast	5108	79fc96ca	8848476	2054743	383811	467537	4905216	60	53431613	74336845	ok
+without_by	almaty-omsk	3	3	osm-omskaya-oblast		1356	fe0ee5dc	2054743	0	106082	0	3422464	0	54984987	73368022	ok
+without_by	orenburg-almaty	1	3	osm-orenburgskaya-oblast	osm-kazakhstan-zapad	1048	a0890c96	1467551	22550930	219078	1065583	4847872	52	50882166	55987184	ok
+without_by	orenburg-almaty	2	3	osm-kazakhstan-zapad	osm-kazakhstan-yugo-vostok	6860	b9c15483	13258556	9292374	342148	1401029	4847872	55	44097411	67072628	ok
+without_by	orenburg-almaty	3	3	osm-kazakhstan-yugo-vostok		6239	d7d67c62	9292374	0	556886	0	4847872	0	43238288	76946076	ok
+without_by	almaty-orenburg	1	3	osm-kazakhstan-yugo-vostok	osm-kazakhstan-zapad	6474	5818ab88	9282572	14719804	556886	1062743	4643072	74	44097514	67072688	ok
+without_by	almaty-orenburg	2	3	osm-kazakhstan-zapad	osm-orenburgskaya-oblast	6812	12bab621	13252339	1467465	342148	515607	5695744	52	50882166	55987191	ok
+without_by	almaty-orenburg	3	3	osm-orenburgskaya-oblast		1042	6dc0f242	1467465	0	219078	0	4061440	0	51767578	55095087	ok

@@ -1,0 +1,9 @@
+Mode 1 BDR2 ferries 17, forward-only 1, backward-only 1, seasonal 15, antimeridian 2
+Verified 10812 ports, 1792192 matrix cells (993156 reachable), 488087+487038 labels. m5 core 82 regions, 10094 ports.
+Unconnected regions: osm-arkhangel-skaya-obl-seve, osm-chukotka-vostok, osm-chukotka-zapad, osm-kamchatskiy-kray, osm-yakutiya-severo-vostok
+Mode 2 BDR2 ferries 2, forward-only 0, backward-only 0, seasonal 1, antimeridian 2
+Verified 13642 ports, 2654928 matrix cells (1679312 reachable), 1508902+1519301 labels. m5 core 79 regions, 12086 ports.
+Unconnected regions: osm-arkhangel-skaya-obl-seve, osm-chukotka-vostok, osm-chukotka-zapad, osm-kaliningradskaya-oblast, osm-kamchatskiy-kray, osm-magadanskaya-oblast, osm-sevastopol, osm-yakutiya-severo-vostok
+Mode 4 BDR2 ferries 1, forward-only 0, backward-only 0, seasonal 1, antimeridian 2
+Verified 13650 ports, 2655250 matrix cells (1659192 reachable), 1136897+1144677 labels. m5 core 78 regions, 12056 ports.
+Unconnected regions: osm-arkhangel-skaya-obl-seve, osm-chukotka-vostok, osm-chukotka-zapad, osm-kaliningradskaya-oblast, osm-kamchatskiy-kray, osm-magadanskaya-oblast, osm-sakhalinskaya-oblast, osm-sevastopol, osm-yakutiya-severo-vostok

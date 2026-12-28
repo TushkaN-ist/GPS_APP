@@ -1,0 +1,45 @@
+GPS Vector 0.21 · От машины до цели пешком
+
+Установите обновление после карт и расписаний. Скопируйте содержимое
+GPS_VEC в папку навигатора, где уже лежит EBOOT.PBP. На PSP это обычно
+PSP/GAME/GPS_VEC или PSP/GAME/GPS_APP. Не создавайте вторую папку GPS_VEC
+внутри существующей. Карты, расписания и голоса в архив не входят.
+
+В режиме «Автомобиль» укажите саму цель поездки, например здание
+в пешеходной зоне. Если подъехать к нему нельзя, навигатор проверит,
+можно ли дойти от конца автомобильного маршрута по дорожкам на карте.
+Если такой путь есть, вы заранее увидите, сколько останется пройти.
+
+Когда вы доедете до конца автомобильного участка, навигатор сам
+переключится на пешие подсказки до исходной цели. Заново вводить
+адрес не нужно. Общественный транспорт на этом участке не используется.
+Если в маршруте есть промежуточные точки, пеший участок добавляется
+только у конечной цели. Место для парковки выбирайте самостоятельно.
+
+Это обновление включает настройку запаса на пересадку и изменения
+сохранения параметров. После записи навигатор проверяет данные.
+При ошибке нажмите крест для повтора. Если ошибка повторится,
+запишите текст и код, который покажет PSP.
+
+English
+
+GPS Vector 0.21 · Walk from your car to your destination
+
+Install this update last, after maps and timetables. Copy the contents
+of GPS_VEC into the navigator folder that already contains EBOOT.PBP.
+Maps, timetables and voice packs are separate.
+
+In Driving mode, select your actual destination, such as a building in a
+pedestrian zone. If you cannot drive all the way, the navigator checks
+for a walking route from the end of the drive. If it finds one, it
+shows the walking distance in advance.
+
+When you reach the end of the drive, walking directions to your original
+destination start automatically. You do not need to enter the address
+again. This leg uses no public transport. On routes with multiple stops,
+walking directions apply only to the final destination. Choose your own
+parking spot.
+
+This update also includes transfer buffers and verified settings writes.
+Press Cross to retry a failed save. If it fails again, note the operation
+and the PSP error code shown on screen.

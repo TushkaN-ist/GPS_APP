@@ -1,0 +1,5 @@
+maps/osm-belarus/map.bin (Беларусь) atlas=standalone pages=65690/65690 houses=1108877/1108877 duplicates=0 ambiguous=14267 alternatives=16473 tiles=28/28 detailed=28 car=4363.2m foot=3601.6m bike=4265.0m OK rc=0
+maps/osm-kazakhstan-severo-vostok/map.bin (Казахстан северо-восток) atlas=standalone pages=22777/22777 houses=383811/383811 duplicates=0 ambiguous=5983 alternatives=13975 tiles=28/28 detailed=28 car=3860.0m foot=3448.1m bike=3750.5m OK rc=0
+maps/osm-kazakhstan-yugo-vostok/map.bin (Казахстан юго-восток) atlas=standalone pages=34884/34884 houses=556886/556886 duplicates=0 ambiguous=7378 alternatives=9234 tiles=28/28 detailed=28 car=4422.3m foot=4030.4m bike=5248.4m OK rc=0
+maps/osm-kazakhstan-zapad/map.bin (Казахстан запад) atlas=standalone pages=18857/18857 houses=342148/342148 duplicates=0 ambiguous=7511 alternatives=10746 tiles=28/28 detailed=28 car=2580.6m foot=2718.5m bike=2718.5m OK rc=0
+Catalog=98 incomplete=0 checked=4 failed=0 rc=0

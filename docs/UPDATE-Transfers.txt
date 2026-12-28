@@ -1,0 +1,33 @@
+GPS Vector 0.21 · Запас на пересадку
+
+Установите обновление после карт и расписаний. Скопируйте содержимое
+GPS_VEC в папку навигатора, где находится EBOOT.PBP. На PSP это обычно
+PSP/GAME/GPS_VEC или PSP/GAME/GPS_APP. Не создавайте вторую папку GPS_VEC
+внутри существующей. Программа уже поддерживает промежуточные точки.
+Карты, расписания и голосовые пакеты в архив не входят.
+
+Нажмите квадрат, выделите «Пешком» и нажмите треугольник. Выберите
+«Самый быстрый», включите нужные виды транспорта и расписание Москвы.
+В строке «Запас на пересадку» установите от 0 до 30 минут стрелками
+влево и вправо. Крест сохраняет выбор. Квадрат сбрасывает весь профиль.
+
+По умолчанию навигатор оставляет пять минут на каждой пересадке после
+перехода к следующей остановке. Если времени мало, он ищет другой рейс
+или другой путь. Первая посадка не требует запаса. Ноль возвращает
+прежний расчёт. Маршруты по расстоянию и поездки без загруженного
+расписания не меняются. Текущие задержки навигатор не получает.
+
+English
+
+Install last. Copy the contents of GPS_VEC into your existing navigator
+folder containing EBOOT.PBP. This update includes waypoint support.
+Maps, timetable data and voices are separate.
+
+Press Square, highlight Walking and press Triangle. Choose Fastest, enable
+public transport and the Moscow timetable. Set Transfer buffer with Left
+or Right, then press Cross to save. Square resets the whole profile.
+
+The default is five minutes after the walk to the connecting service.
+The first ride is unaffected. Choose 0 to restore the previous rules.
+The maximum is 30 minutes. Shortest routes and routes without a loaded
+timetable are unaffected. No live delays are available.

@@ -1,0 +1,12 @@
+test	mode	parts	switches	ferries	sailed	planned_dm	travelled_dm	water_dm	plan_us	arrived	gap_m	status
+lena	1	3	2	1	1	290143	290143	158508	3117000	1	0	ok
+lena-foot	2	3	2	1	1	290058	290058	156406	829000	1	0	ok
+lena-bike	4	3	2	1	1	290209	290209	156406	5476000	1	0	ok
+noferry-lena	1	0	0	0	0	0	0	0	15000	0	-1	blocked
+noferry-lena-foot	2	0	0	0	0	0	0	0	14000	0	-1	blocked
+noferry-lena-bike	4	0	0	0	0	0	0	0	23000	0	-1	blocked
+profile-lena	1	3	2	1	1	290143	290143	158508	24000	1	0	ok
+moscow-baltic	1	6	5	1	1	17889966	17889966	9495136	23039000	1	0	ok
+noferry-winter-lena	1	1	0	0	0	216099	216099	0	51000	1	0	ok
+noferry-winter-lena-foot	2	1	0	0	0	215297	215297	0	39000	1	0	ok
+noferry-winter-lena-bike	4	1	0	0	0	215448	215448	0	153000	1	0	ok

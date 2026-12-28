@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osmChange version="0.6" generator="PSP map export" copyright="OpenStreetMap contributors" attribution="https://www.openstreetmap.org/copyright" license="https://opendatacommons.org/licenses/odbl/1-0/">
+ <create>
+  <way id="1597414405" visible="true" version="1" changeset="193770613" timestamp="2026-12-25T09:07:17Z">
+   <nd ref="6072465683"/>
+   <nd ref="3516909184"/>
+   <nd ref="6594147145"/>
+   <nd ref="3516909186"/>
+   <nd ref="6594147144"/>
+   <nd ref="3516909188"/>
+   <nd ref="7432775011"/>
+   <nd ref="3516909190"/>
+   <nd ref="3516899317"/>
+   <nd ref="7432775012"/>
+   <nd ref="3516899319"/>
+   <nd ref="7505130421"/>
+   <nd ref="3516899322"/>
+   <nd ref="7502510576"/>
+   <nd ref="6594147143"/>
+   <nd ref="7432775015"/>
+   <nd ref="7432775016"/>
+   <nd ref="6796333684"/>
+   <tag k="bridge" v="yes"/>
+   <tag k="bridge:structure" v="beam"/>
+   <tag k="foot" v="no"/>
+   <tag k="goods" v="permissive"/>
+   <tag k="highway" v="trunk"/>
+   <tag k="int_ref" v="E 97"/>
+   <tag k="lanes" v="2"/>
+   <tag k="layer" v="1"/>
+   <tag k="lit" v="yes"/>
+   <tag k="maxspeed" v="90"/>
+   <tag k="maxweight:hgv" v="1.5"/>
+   <tag k="motorcar" v="yes"/>
+   <tag k="motorcycle" v="yes"/>
+   <tag k="motor_vehicle" v="yes"/>
+   <tag k="oneway" v="yes"/>
+   <tag k="ref" v="А-290"/>
+   <tag k="surface" v="asphalt"/>
+   <tag k="tourist_bus" v="yes"/>
+  </way>
+ </create>
+ <modify>
+  <way id="1102740355" visible="true" version="13" changeset="193770613" timestamp="2026-12-25T09:07:17Z">
+   <nd ref="5520846893"/>
+   <nd ref="10083068901"/>
+   <tag k="bridge" v="yes"/>
+   <tag k="bridge:structure" v="beam"/>
+   <tag k="foot" v="no"/>
+   <tag k="highway" v="trunk"/>
+   <tag k="horse" v="no"/>
+   <tag k="int_ref" v="E 97"/>
+   <tag k="lanes" v="2"/>
+   <tag k="layer" v="1"/>
+   <tag k="lit" v="yes"/>
+   <tag k="maxspeed" v="90"/>
+   <tag k="motorcar" v="yes"/>
+   <tag k="motorcycle" v="yes"/>
+   <tag k="oneway" v="yes"/>
+   <tag k="ref" v="А-290"/>
+   <tag k="surface" v="asphalt"/>
+   <tag k="tourist_bus" v="yes"/>
+  </way>
+  <way id="768609302" visible="true" version="26" changeset="193770613" timestamp="2026-12-25T09:07:17Z">
+   <nd ref="5571171947"/>
+   <nd ref="10083068899"/>
+   <nd ref="10083496789"/>
+   <nd ref="10083068902"/>
+   <nd ref="14396986583"/>
+   <nd ref="6072465683"/>
+   <tag k="bridge" v="yes"/>
+   <tag k="bridge:structure" v="beam"/>
+   <tag k="foot" v="no"/>
+   <tag k="goods" v="permissive"/>
+   <tag k="highway" v="trunk"/>
+   <tag k="horse" v="no"/>
+   <tag k="int_ref" v="E 97"/>
+   <tag k="lanes" v="2"/>
+   <tag k="layer" v="1"/>
+   <tag k="lit" v="yes"/>
+   <tag k="maxspeed" v="90"/>
+   <tag k="maxweight:hgv" v="1.5"/>
+   <tag k="motorcar" v="yes"/>
+   <tag k="motorcycle" v="yes"/>
+   <tag k="motor_vehicle" v="yes"/>
+   <tag k="oneway" v="yes"/>
+   <tag k="ref" v="А-290"/>
+   <tag k="surface" v="asphalt"/>
+   <tag k="tourist_bus" v="yes"/>
+  </way>
+  <way id="646231510" visible="true" version="27" changeset="193770613" timestamp="2026-12-25T09:07:17Z">
+   <nd ref="6796377386"/>
+   <nd ref="7432775014"/>
+   <nd ref="6594147142"/>
+   <nd ref="7432775013"/>
+   <nd ref="6594147141"/>
+   <nd ref="7505130422"/>
+   <nd ref="4172564540"/>
+   <nd ref="7502510575"/>
+   <nd ref="4172564539"/>
+   <nd ref="6594144653"/>
+   <nd ref="7505130424"/>
+   <nd ref="4172564537"/>
+   <nd ref="6594144652"/>
+   <nd ref="6594144651"/>
+   <nd ref="4172564535"/>
+   <nd ref="6594144650"/>
+   <nd ref="4172564534"/>
+   <nd ref="14385239373"/>
+   <nd ref="14385239374"/>
+   <nd ref="14385239375"/>
+   <nd ref="14385239376"/>
+   <nd ref="14385239377"/>
+   <nd ref="5520846893"/>
+   <tag k="bridge" v="yes"/>
+   <tag k="bridge:structure" v="beam"/>
+   <tag k="foot" v="no"/>
+   <tag k="goods" v="permissive"/>
+   <tag k="highway" v="trunk"/>
+   <tag k="int_ref" v="E 97"/>
+   <tag k="lanes" v="2"/>
+   <tag k="layer" v="1"/>
+   <tag k="lit" v="yes"/>
+   <tag k="maxspeed" v="90"/>
+   <tag k="maxweight:hgv" v="1.5"/>
+   <tag k="motorcar" v="yes"/>
+   <tag k="motorcycle" v="yes"/>
+   <tag k="motor_vehicle" v="yes"/>
+   <tag k="oneway" v="yes"/>
+   <tag k="ref" v="А-290"/>
+   <tag k="surface" v="asphalt"/>
+   <tag k="tourist_bus" v="yes"/>
+  </way>
+ </modify>
+</osmChange>

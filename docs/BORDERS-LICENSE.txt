@@ -1,0 +1,20 @@
+GPS Vector · BDR2
+© OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+The derived seasonal road and border databases (roads*.bin, seasons.bin,
+borders*.bin, including the winter subdirectories) are licensed under
+the Open Database License 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Source extracts by OpenStreetMap France
+https://download.openstreetmap.fr/extracts/russia/
+https://download.openstreetmap.fr/extracts/europe/ukraine/
+
+The A-290 road update also includes OpenStreetMap ways from changeset
+https://www.openstreetmap.org/changeset/193770613
+The project includes data/patches/crimea-a290-193770613.osc and the
+reviewed ferry way IDs in data/ferries.tsv. Sailings are not live data.
+
+Each matching regional map contains its own MAP-LICENSE.txt with the
+source snapshot date. The project includes the list of source extracts
+and checksums in docs/benchmarks/russia-sources-021.csv.

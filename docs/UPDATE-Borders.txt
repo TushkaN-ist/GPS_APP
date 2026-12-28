@@ -1,0 +1,65 @@
+GPS Vector 0.21 · Сквозная маршрутизация по картам России
+
+Для собранных карт России версии 0.21. Для первой установки нужен
+навигатор и карты. Этот архив обновляет исполняемый файл и добавляет
+связи между картами. Сами региональные карты в него не входят.
+
+Для карт из прежней сборки с паромами обновите М5 и все установленные
+регионы по пути или используйте GPS-PSP-Vector-Seasons-0.21.zip.
+Затем установите GPS-PSP-Vector-Routes-0.21.zip и этот архив.
+Свежие региональные ZIP и М5 уже содержат файлы Routes.
+Для старых сезонных карт тоже нужен Routes, если вы хотите выбрать
+короткий путь или исключить платные и грунтовые дороги.
+Папки links/opt1…opt7 и links/winter/opt1…opt7 содержат индексы
+для всех сочетаний этих настроек. При запрете паромов навигатор
+использует те же индексы, исключая соответствующие переходы.
+Зимние и летние индексы соответствуют только актуальным картам.
+Выбор сезона открывается на карте квадратом и треугольником.
+Проверяйте фактическое открытие дорог и переправ перед выездом.
+
+1. Закройте приложение. Объедините GPS_VEC из ZIP с PSP/GAME/GPS_VEC.
+   Замените EBOOT.PBP, languages/en.ini и все папки индексов в links.
+   Сохраните links/m5. Зимние индексы лежат в links/winter.
+   Настройки, голосовые пакеты, избранное и историю менять не нужно.
+2. Установите все регионы по пути. Для поездки из Москвы в Петербург
+   к М5 добавьте Тверскую, Новгородскую и Ленинградскую области
+   и Санкт-Петербург.
+3. Откройте начальную карту. Для ручного старта выберите точку
+   кругом, затем крестом. Выберите режим движения квадратом.
+4. Нажмите L + R, выберите карту назначения и нажмите треугольник.
+   Укажите финиш на карте или найдите адрес кнопкой SELECT.
+   Крест рассчитывает маршрут от выбранной точки, треугольник от GPS.
+   При выключенном GPS кнопка START запускает демонстрацию поездки.
+
+Например, 2/5 вверху означает второй из пяти участков. Навигатор
+показывает оставшееся расстояние до конца поездки. При достижении
+перехода следующая карта и её адреса откроются автоматически.
+На время загрузки возможна короткая пауза. В обзоре виден текущий участок.
+
+Крест в списке карт открывает другую карту с нуля и сбрасывает поездку.
+Для выбора финиша на другой карте используйте именно треугольник.
+
+Переходы зависят от дорожного профиля и снимка OpenStreetMap.
+Если нет совместимой дороги или недостаёт карт, путь может не найтись.
+Паромы участвуют в расчёте только для разрешённых профилей.
+Проверяйте рейс, сезон и бронирование у перевозчика до поездки.
+Участок посадки может включать проезд через КПП по билету.
+Для самодельных или обновлённых графов заново
+соберите соответствующие индексы. Нужны links/borders1.bin для автомобиля,
+borders2.bin для пешехода и borders4.bin для велосипеда.
+
+English
+Merge GPS_VEC into PSP/GAME/GPS_VEC. Keep links/m5 and install all maps
+on your route. Open the starting map, choose the travel mode with Square,
+then press L + R. Highlight the destination map and press Triangle.
+Choose a point or press SELECT to search. Press Cross to use your manual
+origin or Triangle to use GPS. START runs the demo when GPS is off.
+The counter shows the current leg and total legs. Map changes happen
+automatically on a planned route. Only the current leg is drawn.
+Cross in the map list opens a new map and clears the route.
+Use matching road files. For older packs install the cumulative
+GPS-PSP-Vector-Seasons-0.21.zip update instead.
+Press Square, highlight a profile and press Triangle to select its season.
+Winter excludes summer ferries. Check local road and ice crossing closures.
+Ferry routes are offline. Confirm schedules, permits and tickets before
+departure. The boarding leg may include access through a port checkpoint.

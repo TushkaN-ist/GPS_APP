@@ -1,0 +1,18 @@
+id	driver	origin	finish	stops	visited	switches	legs	predicted_dm	travelled_dm	plan_us	max_next_us	arena	end_gap	arrived	status	error
+m5	demo	tolyatti	moscow	2	2	0	3	9728386	9728386	79000	40000	0	0	1	ok	
+local	demo	minsk	vitebsk	1	1	0	2	2930319	2930319	38000	11000	0	60	1	ok	
+localgps	gps	vitebsk	minsk	1	1	0	2	2930696	2930696	42000	21000	0	43	1	ok	
+west	demo	moscow	minsk	1	1	2	4	7256833	7256833	93000	41000	0	43	1	ok	
+westback	gps	minsk	moscow	1	1	2	4	7248468	7248468	77000	50000	0	0	1	ok	
+east	demo	orenburg	astana	1	1	2	4	16671885	16671885	54000	34000	0	11	1	ok	
+eastback	gps	astana	orenburg	1	1	2	4	16678238	16678238	64000	24000	0	137	1	ok	
+south	gps	orenburg	almaty	1	1	2	4	24065669	24065669	87000	67000	0	33	1	ok	
+southback	demo	almaty	orenburg	1	1	2	4	24052291	24052291	86000	33000	0	137	1	ok	
+multiple	demo	moscow	minsk	2	2	2	5	7391222	7391222	99000	27000	0	43	1	ok	
+multipleback	gps	minsk	moscow	2	2	2	5	7369387	7369387	82000	48000	0	0	1	ok	
+excursion	demo	minsk	vitebsk	1	1	2	4	4599111	4599111	60000	26000	0	60	1	ok	
+moving	rolling	orenburg	almaty	1	1	2	4	24065669	24065596	84000	67000	0	33	1	ok	
+gap	demo	vitebsk	gap	1	1	0	2	2871828	2871828	36000	11000	0	298	1	ok	
+replace	edit	moscow	minsk	1	1	2	4	7256005	7256005	87000	41000	0	43	1	ok	
+replacegps	editgps	orenburg	astana	1	1	2	4	16671885	16671885	55000	36000	0	11	1	ok	
+full	gps	minsk	almaty	8	8	6	15	51471862	51471862	301000	56000	0	33	1	ok	

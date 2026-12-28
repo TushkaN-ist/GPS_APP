@@ -1,0 +1,6 @@
+GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=1 legs=5 predicted=692665.0m measured=692665.0m gap=0m OK
+demo maps/osm-sankt-peterburg/map.bin -> maps/moscow/map.bin mode=1 legs=5 predicted=695761.6m measured=695761.6m gap=288m OK
+GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=2 legs=5 predicted=716618.8m measured=716618.8m gap=0m OK
+demo maps/osm-sankt-peterburg/map.bin -> maps/moscow/map.bin mode=2 legs=5 predicted=716618.8m measured=716618.8m gap=0m OK
+GPS maps/moscow/map.bin -> maps/osm-sankt-peterburg/map.bin mode=4 legs=5 predicted=900755.3m measured=900755.3m gap=0m OK
+demo maps/osm-sankt-peterburg/map.bin -> maps/moscow/map.bin mode=4 legs=5 predicted=903980.0m measured=903980.0m gap=317m OK

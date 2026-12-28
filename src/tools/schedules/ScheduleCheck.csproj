@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RailUpdater)'=='true'">
+    <AssemblyName>GPS-Rail-Update</AssemblyName>
+    <DefineConstants>$(DefineConstants);RAIL_UPDATER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WithOsm)'=='true'">
+    <Compile Include="../../maps/csharp/Osm.cs;../../maps/csharp/Pbf.cs;../../maps/csharp/Areas.cs" />
+    <PackageReference Include="K4os.Compression.LZ4" Version="1.3.8" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(WithOsm)'=='true'">
+    <!-- Linked PBF sources follow MapExport's nullable context. -->
+    <Nullable>disable</Nullable>
+    <DefineConstants>$(DefineConstants);WITH_OSM</DefineConstants>
+  </PropertyGroup>
+</Project>
