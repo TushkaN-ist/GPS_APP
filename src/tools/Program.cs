@@ -10,7 +10,8 @@ namespace GpsTools
             $"GpsTools.exe lang | art | package [--only {Package.TargetNames}]\n" +
             "GpsTools.exe region --root Russia --maps osm-id[,osm-id] --out FILE.zip\n" +
             "  --root DIR   Project directory (default: two levels above the EXE)\n" +
-            "  --out DIR    Output directory (default: assets for lang/art, releases for package)";
+            "  --out DIR    Output directory (default: assets for lang/art, releases for package,\n" +
+            "               releases/v0.21 for package --only public without maps)";
 
         private static int Main(string[] args)
         {
@@ -52,7 +53,7 @@ namespace GpsTools
                         Art.Generate(assets, output ?? assets);
                         break;
                     case "package":
-                        Package.Publish(root, output ?? Path.Combine(root, "releases"), only);
+                        Package.Publish(root, output, only);
                         break;
                     case "region":
                         if (maps == null || output == null || !output.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))

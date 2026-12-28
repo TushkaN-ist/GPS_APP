@@ -67,6 +67,49 @@ try {
     if (!((Get-Content "$root/releases/SHA256SUMS.txt") -contains "$digest  GPS-PSP-Vector-Update.zip")) {
         throw 'Unexpected update checksum'
     }
+
+    # Publish without regional data, even when the working install contains maps and a personal voice.
+    $exporter = "$root/Exporter"
+    $template = "$exporter/template/GPS_VEC"
+    $public = "$root/releases/v0.21"
+    New-Item -ItemType Directory -Force $public,"$template/languages","$exporter/languages",
+        "$exporter/engine/native","$exporter/engine/licenses","$game/maps/example" | Out-Null
+    foreach ($file in "$root/docs/START-Vector.txt","$game/maps/example/map.bin","$public/GPS-local-map.zip",
+                     "$exporter/MapExporter.exe","$exporter/README.txt","$exporter/languages/en.ini","$exporter/engine/map_export.exe") {
+        'fixture' | Set-Content -LiteralPath $file
+    }
+    foreach ($tool in 'region_ch','road_options','vector_tiles','pack_roads','export_check') {
+        'fixture' | Set-Content -LiteralPath "$exporter/engine/native/$tool.exe"
+    }
+    $appFiles = 'EBOOT.PBP','OFL.txt','voice_ru.bin','voice_en.bin','VOICE-LICENSE.txt','CC-BY-SA-3.0.txt','languages/en.ini'
+    foreach ($file in 'voice_public.bin','VOICE-LICENSE.txt','CC-BY-SA-3.0.txt') {
+        'public' | Set-Content -LiteralPath "$root/assets/$file"
+    }
+    Copy-Item -LiteralPath "$game/EBOOT.PBP" -Destination $template
+    Copy-Item -LiteralPath "$root/assets/en.ini" -Destination "$template/languages"
+    Copy-Item -LiteralPath "$root/assets/voice_public.bin" -Destination "$template/voice_ru.bin"
+    foreach ($file in 'OFL.txt','voice_en.bin','VOICE-LICENSE.txt','CC-BY-SA-3.0.txt') {
+        Copy-Item -LiteralPath "$root/assets/$file" -Destination $template
+    }
+    & $exe package --only public --root $root | Out-Null
+    if ($LASTEXITCODE) {throw 'Could not build the public release without M5'}
+    $checksums = foreach ($archive in 'GPS-Map-Exporter-Windows.zip','GPS-PSP-Vector-0.21.zip') {
+        $zip = [IO.Compression.ZipFile]::OpenRead("$public/$archive")
+        try {
+            $prefix = if ($archive -like 'GPS-Map-*') { 'Exporter/template/GPS_VEC/' } else { 'GPS_VEC/' }
+            $expected = $appFiles | ForEach-Object { "$prefix$_" }
+            $actual = $zip.Entries.FullName | Where-Object { $_ -like "$prefix*" }
+            if (Compare-Object $expected $actual -CaseSensitive) {throw "Unexpected application files in $archive"}
+            $reader = [IO.StreamReader]::new($zip.GetEntry("${prefix}voice_ru.bin").Open())
+            try {
+                if ($reader.ReadToEnd().Trim() -cne 'public') {throw "Wrong voice in $archive"}
+            } finally { $reader.Dispose() }
+        } finally { $zip.Dispose() }
+        "$((Get-FileHash -LiteralPath "$public/$archive").Hash.ToLowerInvariant())  $archive"
+    }
+    if (Compare-Object $checksums (Get-Content "$public/SHA256SUMS.txt") -CaseSensitive) {
+        throw 'Public checksums must cover only the navigator and exporter'
+    }
     foreach ($feature in 'Waypoints','Transfers','LastMile') {
         $feature | Set-Content -LiteralPath "$root/docs/UPDATE-$feature.txt" -NoNewline
         & $exe package --only $feature.ToLowerInvariant() --root $root | Out-Null

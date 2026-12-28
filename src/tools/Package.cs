@@ -13,9 +13,11 @@ namespace GpsTools
     {
         const string Game = "Vector/GPS_VEC/";
         const string VoicePack = "build/tools/VoicePack.exe";
+        const string NavigatorZip = "GPS-PSP-Vector-0.21.zip";
+        const string ExporterZip = "GPS-Map-Exporter-Windows.zip";
         static readonly string[] Maps = { "moscow", "ryazan", "mordovia", "penza", "ulyanovsk", "samara", "tolyatti", "syzran" };
         static readonly string[] FeatureUpdates = { "Waypoints", "Transfers", "LastMile" };
-        static readonly string[] Targets = new[] { "game", "exporter", "update", "borders", "options", "indexes", "transit", "timetable", "parking" }
+        static readonly string[] Targets = new[] { "public", "game", "exporter", "update", "borders", "options", "indexes", "transit", "timetable", "parking" }
             .Concat(FeatureUpdates.Select(feature => feature.ToLowerInvariant())).ToArray();
         internal static string TargetNames => string.Join("|", Targets);
         internal static bool IsTarget(string value) => Targets.Contains(value);
@@ -24,7 +26,19 @@ namespace GpsTools
         {
             if (only != null && !IsTarget(only))
                 throw new ArgumentException($"Expected one of {TargetNames}.", nameof(only));
+            if (releasesDirectory == null)
+                releasesDirectory = Path.Combine(root, "releases", only == "public" ? "v0.21" : "");
             Directory.CreateDirectory(releasesDirectory);
+            if (only == "public")
+            {
+                // Public builds use the same map-free application as the exporter template.
+                // Never include local map packs or their checksums in this release.
+                Exporter(root, releasesDirectory);
+                WriteZip(Path.Combine(releasesDirectory, NavigatorZip), Navigator(root));
+                Checksums(releasesDirectory, new[] { ExporterZip, NavigatorZip }
+                    .Select(name => Path.Combine(releasesDirectory, name)));
+                return;
+            }
             if (only == null || only == "game") Release(root, releasesDirectory);
             if (only == null || only == "game" || only == "update") Update(root, releasesDirectory);
             if (only == "borders" || (only == null && File.Exists(Path.Combine(root,"Russia/GPS_VEC/links/borders1.bin"))))
@@ -50,8 +64,13 @@ namespace GpsTools
             if (only == "indexes") Borders(root,releasesDirectory,true);
             if (only == null || only == "exporter") Exporter(root, releasesDirectory);
 
-            var archives = Directory.GetFiles(releasesDirectory, "GPS-*.zip").OrderBy(p => p, StringComparer.OrdinalIgnoreCase);
-            var lines = archives.Select(path => BitConverter.ToString(Digest(path)).Replace("-", "").ToLowerInvariant()
+            Checksums(releasesDirectory, Directory.GetFiles(releasesDirectory, "GPS-*.zip"));
+        }
+
+        static void Checksums(string releasesDirectory, IEnumerable<string> archives)
+        {
+            var lines = archives.OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+                                .Select(path => BitConverter.ToString(Digest(path)).Replace("-", "").ToLowerInvariant()
                                              + "  " + Path.GetFileName(path) + "\n");
             AtomicWrite(Path.Combine(releasesDirectory, "SHA256SUMS.txt"),
                 temp => File.WriteAllText(temp, string.Concat(lines), Encoding.ASCII));
@@ -313,7 +332,7 @@ namespace GpsTools
                 AddMap(files, root, folder, "area.bin", "POL1");
                 AddMap(files, root, folder, "MAP-LICENSE.txt");
             }
-            WriteZip(Path.Combine(releases, "GPS-PSP-Vector-0.21.zip"), files);
+            WriteZip(Path.Combine(releases, NavigatorZip), files);
             Console.WriteLine("Installed bytes: " + files.Where(f => f.Name.StartsWith("GPS_VEC/", StringComparison.Ordinal))
                                                        .Sum(f => new FileInfo(f.Source).Length));
             // The Moscow address file uses the shared M5 grid. Keep it out
@@ -483,7 +502,7 @@ namespace GpsTools
             foreach (string exe in new[] { "region_ch", "road_options", "vector_tiles", "pack_roads", "export_check" })
                 if (!files.Any(f => f.Name == "Exporter/engine/native/" + exe + ".exe"))
                     throw new FileNotFoundException("Missing " + exe);
-            WriteZip(Path.Combine(releases, "GPS-Map-Exporter-Windows.zip"), files);
+            WriteZip(Path.Combine(releases, ExporterZip), files);
         }
 
         static byte[] Digest(string path)
