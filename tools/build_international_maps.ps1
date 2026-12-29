@@ -40,7 +40,7 @@ try {
             $file=(Get-Item -LiteralPath $map.path).FullName
             $dest="$base/GPS_VEC/maps/$($map.id)"
             if (!(Test-Path -LiteralPath $dest)) {
-                $job=@{name=$map.name;inputs=@($file);output="$base/GPS_VEC";center=$map.center}
+                $job=@{name=$map.name;inputs=@($file);output="$base/GPS_VEC";center=$map.center;container=$false}
                 $job | ConvertTo-Json | Set-Content "$base/$($map.id).json" -Encoding utf8NoBOM
                 & $bin --config "$base/$($map.id).json" | Out-Host
                 if ($LASTEXITCODE){throw "Failed to export $($map.name)"}

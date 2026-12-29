@@ -80,6 +80,8 @@ namespace GpsTools
         static Manifest Navigator(string root) => new Manifest
         {
             ("START.txt", Path.Combine(root, "docs/START-Vector.txt")),
+            ("docs/RegionalUpdates.md", Path.Combine(root, "docs/RegionalUpdates.md")),
+            ("docs/osm-moscow.gpspatch.example", Path.Combine(root, "docs/osm-moscow.gpspatch.example")),
             ("tools/VoicePack.exe", Path.Combine(root, VoicePack)),
             ("GPS_VEC/EBOOT.PBP", Path.Combine(root, Game + "EBOOT.PBP")),
             ("GPS_VEC/OFL.txt", Path.Combine(root, "assets/OFL.txt")),
@@ -301,6 +303,8 @@ namespace GpsTools
                 AddFile(files, game, folder, "tiles.bin", "VTA2");
                 AddFile(files, game, folder, "tiles.lbl", "LBL1");
                 AddFile(files, game, folder, "tiles.nam", "NAM1");
+                if (File.Exists(Path.Combine(game,folder,"tiles.trk")))
+                    AddFile(files, game, folder, "tiles.trk", "TRK1");
                 foreach (string road in new[] { "roads1.bin", "roads2.bin", "roads4.bin" })
                     AddFile(files, game, folder, road, "MCZ2");
                 SeasonalFiles(files,game,folder);
@@ -316,6 +320,8 @@ namespace GpsTools
             AddMap(files, root, "links/m5", "map.bin", "WLD1");
             AddMap(files, root, "links/m5", "tiles.bin", "VTA2");
             AddMap(files, root, "links/m5", "tiles.nam", "NAM1");
+            if (File.Exists(Path.Combine(root,Game,"links/m5/tiles.trk")))
+                AddMap(files, root, "links/m5", "tiles.trk", "TRK1");
             foreach (string road in new[] { "roads1.bin", "roads2.bin", "roads4.bin" })
                 AddMap(files, root, "links/m5", road, "MCZ2");
             SeasonalFiles(files,Path.Combine(root,Game),"links/m5");
@@ -479,6 +485,8 @@ namespace GpsTools
             {
                 ("Exporter/MapExporter.exe", Path.Combine(exporter, "MapExporter.exe")),
                 ("Exporter/README.txt", Path.Combine(exporter, "README.txt")),
+                ("Exporter/docs/RegionalUpdates.md", Path.Combine(root, "docs/RegionalUpdates.md")),
+                ("Exporter/docs/osm-moscow.gpspatch.example", Path.Combine(root, "docs/osm-moscow.gpspatch.example")),
                 ("Exporter/LANGUAGES.txt", Path.Combine(root, "docs/LANGUAGES.txt")),
                 ("Exporter/languages/en.ini", Path.Combine(exporter, "languages/en.ini")),
                 ("Exporter/tools/VoicePack.exe", Path.Combine(root, VoicePack)),

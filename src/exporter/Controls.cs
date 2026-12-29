@@ -75,10 +75,12 @@ namespace Exporter
         private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, string lParam);
         private const uint EM_SETCUEBANNER = 0x1501;
         private string cue;
+        private readonly bool hintOnFocus;
         private readonly int x, y, w;
 
-        public Field(Control parent, int left, int top, int width, string name, string hint)
+        public Field(Control parent, int left, int top, int width, string name, string hint, bool hintOnFocus = false)
         {
+            this.hintOnFocus = hintOnFocus;
             x = left; y = top; w = width; cue = hint;
             Font = Art.Font(15); ForeColor = Ink; BackColor = White;
             AccessibleName = name; BorderStyle = BorderStyle.None;
@@ -92,12 +94,12 @@ namespace Exporter
         {
             AccessibleName = name;
             cue = hint;
-            if (IsHandleCreated) SendMessage(Handle, EM_SETCUEBANNER, IntPtr.Zero, cue);
+            if (IsHandleCreated) SendMessage(Handle, EM_SETCUEBANNER, hintOnFocus ? new IntPtr(1) : IntPtr.Zero, cue);
         }
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            SendMessage(Handle, EM_SETCUEBANNER, IntPtr.Zero, cue);
+            SetLabels(AccessibleName, cue);
         }
         public void Frame(Graphics g) => Round(g, x, y, w, 40, 7, White, Focused ? Blue : Border);
     }
@@ -129,7 +131,7 @@ namespace Exporter
             using (var bg = new SolidBrush(selected ? BlueTint : White)) g.FillRectangle(bg, e.Bounds);
             int y = (int)Math.Round(e.Bounds.Y / Art.Scale);
             Glyph(g, Symbol.Map, 10, y + 9, 20, Blue);
-            Art.Text(g, file.Name, 40, y, w - 173, 38, Ink);
+            Art.Text(g, MapRegion.FromCache(file.FullName)?.Name ?? file.Name, 40, y, w - 173, 38, Ink);
             Art.Text(g, Window.SizeLabel(file.Length), w - 128, y, 82, 38, Muted, 13, false, TextFormatFlags.Right);
             if (Enabled) Glyph(g, Symbol.Close, w - 30, y + 9, 20, Muted);
             Rule(g, 8, y + 37, w - 16);

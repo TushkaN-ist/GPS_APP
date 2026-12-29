@@ -1,7 +1,6 @@
 #include "lang.h"
 #include <pspkernel.h>
 #include <pspdisplay.h>
-#include <pspctrl.h>
 #include <pspge.h>
 #include <psppower.h>
 #include <psprtc.h>
@@ -9,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include "input.h"
 #include "street_names.h"
 
 #include "ui.h"
@@ -63,46 +63,6 @@ static int callbacks(SceSize size, void *data)
     if (cb >= 0) scePowerRegisterCallback(-1, cb);
     while (running) sceKernelSleepThreadCB();
     return 0;
-}
-
-static SceUID gps_worker = -1;
-static _Atomic int gps_closing;
-
-static int gps_thread(SceSize size, void *data)
-{
-    (void)size;
-    (void)data;
-    while (!gps_closing) {
-        receiver_work();
-        if (!gps_closing) sceKernelSleepThread();
-    }
-    if (!standby_pending()) gps_stop();
-    return 0;
-}
-
-int receiver_wake(void)
-{
-    if (gps_worker >= 0) return sceKernelWakeupThread(gps_worker);
-    gps_worker = sceKernelCreateThread("Receiver",gps_thread,0x22,0x6000,PSP_THREAD_ATTR_USER,NULL);
-    if (gps_worker < 0) return gps_worker;
-    int result = sceKernelStartThread(gps_worker,0,NULL);
-    if (result < 0) {
-        sceKernelDeleteThread(gps_worker);
-        gps_worker = -1;
-    }
-    return result;
-}
-
-static void close_receiver(void)
-{
-    if (gps_worker < 0) return;
-    gps_closing = 1;
-    sceKernelWakeupThread(gps_worker);
-    /* A blocked driver must not trap HOME. Never tear down its modules
-       concurrently or kill a thread executing inside the firmware. */
-    SceUInt timeout = 500000;
-    if (sceKernelWaitThreadEnd(gps_worker,&timeout) >= 0)
-        sceKernelDeleteThread(gps_worker);
 }
 
 static void present(uint32_t *buffer)
@@ -284,29 +244,9 @@ static void manual(Nav *n)
     }
 }
 
-/* Only movement and deletion repeat. Holding a confirmation must never
-   accept a second screen or accidentally change the route. */
-static unsigned repeating(unsigned buttons, unsigned pressed, unsigned now)
-{
-    static unsigned before, last, delay;
-    unsigned mask = PSP_CTRL_LEFT | PSP_CTRL_RIGHT | PSP_CTRL_UP | PSP_CTRL_DOWN |
-                    PSP_CTRL_LTRIGGER | PSP_CTRL_RTRIGGER | PSP_CTRL_SQUARE;
-    unsigned held = buttons & mask;
-    if (held != before) {
-        before = held;
-        last = now;
-        delay = 350000u;
-    } else if (held && now-last >= delay) {
-        last = now;
-        delay = 90000u;
-        pressed |= held;
-    }
-    return pressed;
-}
-
 static int edit_settings(Nav *n,unsigned pressed,unsigned held,unsigned now)
 {
-    unsigned keys=repeating(held,pressed,now);
+    unsigned keys=input_repeat(held,pressed,now);
     if (!keys) return 0;
     editor.error=0;
     if (pressed & PSP_CTRL_CIRCLE) {
@@ -390,8 +330,8 @@ static void resume_log(const Nav *n, int begin)
     fclose(f);
 }
 
-/* All UI loops use the same barrier, including the second map in the
-   cross-region destination picker. Only this thread owns the streams. */
+/* Also used to restore temporarily closed files after a failed map switch.
+   Only a real standby event should restart the GPS receiver. */
 static void recover(Nav *n, Picker *picker, Map *target, Picker *search,
                     unsigned *held, uint32_t *frame)
 {
@@ -401,14 +341,16 @@ static void recover(Nav *n, Picker *picker, Map *target, Picker *search,
     Addresses *other=search ? &search->book : NULL;
     unsigned attempts=0, failed=0;
     *held=~0u;
-    repeating(0,0,0);
-    while (running && standby_pending()) {
-        unsigned ticket=standby_ready(sceKernelGetSystemTimeLow());
-        if (!ticket) {
+    input_reset_repeat();
+    int restore=!standby_pending();
+    while (running && (restore || standby_pending())) {
+        if (standby_pending()) restore=0;
+        unsigned ticket=restore ? standby_generation() : standby_ready(sceKernelGetSystemTimeLow());
+        if (!restore && !ticket) {
             sceKernelDelayThread(20000);
             continue;
         }
-        if (failed==ticket) {
+        if (attempts>=4 && failed==ticket) {
             SceCtrlData pad;
             if (!read_pad(&pad)) continue;
             unsigned pressed=pad.Buttons & ~*held;
@@ -431,7 +373,7 @@ static void recover(Nav *n, Picker *picker, Map *target, Picker *search,
         addresses_release_file(other);
         if (ticket!=standby_generation()) continue;
         int ok=map_reopen(n->map) && map_reopen(n->detail) &&
-               addresses_reopen(book,n->detail ? n->detail : n->map) &&
+               addresses_reopen(book,nav_address_map(n)) &&
                map_reopen(target) && addresses_reopen(other,target);
         if (ticket!=standby_generation()) continue;
         if (!ok) {
@@ -445,10 +387,20 @@ static void recover(Nav *n, Picker *picker, Map *target, Picker *search,
             continue;
         }
         *held=~0u;
+        if (restore) break;
         receiver_resume(n,sceKernelGetSystemTimeLow(),gps_seconds());
         standby_finish(ticket);
         if (!standby_pending()) resume_log(n,1);
     }
+}
+
+/* Destination and waypoint browsers handle confirmation themselves.
+   Do not send confirmation or auto-repeat to the normal map picker. */
+static unsigned target_picker_keys(int stage,unsigned keys,unsigned pressed)
+{
+    if (stage==PICK_LOCATION)
+        return pressed & (PSP_CTRL_SELECT | PSP_CTRL_CIRCLE | PSP_CTRL_RTRIGGER);
+    return stage==PICK_PLACES ? keys : keys & ~PSP_CTRL_TRIANGLE;
 }
 
 /* Only movement may repeat in the lists. Holding a key must never undo
@@ -504,7 +456,7 @@ static int picker_controls(Nav *n,Picker *s,unsigned keys,unsigned pressed,int c
         if (dx || dy || step) search_move(s,dx,dy,step);
         else if (keys & PSP_CTRL_START) {
             search_accept(s);
-            if (s->stage==PICK_LOCATION) saved_result(s,n->detail ? n->detail : n->map);
+            if (s->stage==PICK_LOCATION) saved_result(s,nav_address_map(n));
         } else if (s->stage==PICK_STREET && !s->street_entry.text[0] &&
                    (pressed & PSP_CTRL_SQUARE)) saved_action(s,n->map,SAVED_LIST);
         else if (keys & (PSP_CTRL_CROSS | PSP_CTRL_SQUARE)) {
@@ -562,7 +514,7 @@ static int controls(Nav *n, Picker *s, SceCtrlData pad, unsigned pressed, unsign
         return 1;
     }
     if (n->receiver.open) {
-        unsigned keys = repeating(pad.Buttons,pressed,now);
+        unsigned keys = input_repeat(pad.Buttons,pressed,now);
         if (n->receiver.confirm_move) {
             if (pressed & PSP_CTRL_CIRCLE) n->receiver.confirm_move=0;
             else if (pressed & PSP_CTRL_CROSS) {
@@ -605,7 +557,7 @@ static int controls(Nav *n, Picker *s, SceCtrlData pad, unsigned pressed, unsign
         return 1;
     }
     if (s->stage != PICK_OFF) {
-        unsigned keys = s->stage == PICK_LOCATION ? pressed : repeating(pad.Buttons,pressed,now);
+        unsigned keys = s->stage == PICK_LOCATION ? pressed : input_repeat(pad.Buttons,pressed,now);
         return picker_controls(n,s,keys,pressed,0);
     }
     if (pressed & PSP_CTRL_SELECT) {
@@ -661,12 +613,11 @@ static int choose_finish(Journey *journey, Nav *nav, Picker *picker, Catalog *ca
         return 0;
     }
     Nav browse={.map=&target,.center=target.demo[1],.level=3};
-    char path[MAP_PATH];
     Picker search;
     /* The only address book in use in this modal browser is the target's.
        Keep the active map and GPS session, reclaim the old book on return. */
     search_free(picker);
-    search_init(&search,&target,map_path(&target,"addresses.bin",path)?path:NULL);
+    search_init_map(&search,&target);
     int dirty=1, planned=0;
     const char *message=NULL;
     while (running) {
@@ -699,6 +650,10 @@ static int choose_finish(Journey *journey, Nav *nav, Picker *picker, Catalog *ca
             int live=(pressed & PSP_CTRL_TRIANGLE) || nav->gps_pending;
             ui_finish(&browse,&search,live ? tr(ORIGIN_STARTING) : tr(CALCULATING),frame);
             present(frame);
+            /* Planning needs only the target's projection. Leave room for
+               the remote road graph, timetable and border index. */
+            map_release_files(&target);
+            addresses_release_file(&search.book);
             unsigned seconds=gps_seconds();
             message=journey_plan(journey,nav,picker,catalog,&target,goal,name,live ? &seconds : NULL);
             if (!message) {
@@ -706,11 +661,14 @@ static int choose_finish(Journey *journey, Nav *nav, Picker *picker, Catalog *ca
                 planned=1;
                 break;
             }
+            if (!map_reopen(&target) || !addresses_reopen(&search.book,&target)) {
+                *error=tr(READ_ERROR);
+                break;
+            }
             dirty=1;
         } else if (search.stage!=PICK_OFF) {
-            unsigned keys=address ? pressed & (PSP_CTRL_SELECT | PSP_CTRL_CIRCLE | PSP_CTRL_RTRIGGER)
-                                  : repeating(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
-            if (search.stage!=PICK_PLACES) keys &= ~PSP_CTRL_TRIANGLE;
+            unsigned keys=address ? pressed : input_repeat(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
+            keys=target_picker_keys(search.stage,keys,pressed);
             if (picker_controls(&browse,&search,keys,pressed & keys,1)) {
                 dirty=1;
                 message=NULL;
@@ -732,15 +690,67 @@ static int choose_finish(Journey *journey, Nav *nav, Picker *picker, Catalog *ca
     }
     search_free(&search);
     map_close(&target);
-    if (!picker->ids) {
-        const Map *active=nav->detail ? nav->detail : nav->map;
-        search_init(picker,active,map_path(active,"addresses.bin",path)?path:NULL);
-    }
+    if (!picker->ids) search_init_map(picker,nav_address_map(nav));
     return planned;
 }
 
-/* Keep the active route while browsing. Commit the switch only after the
-   new graph and tiles have been opened. A bad pack is safe to back out of. */
+/* The route, GPS session and address index remain valid until commit.
+   A shared city descriptor only changes the local directory and demo.
+   Move ownership of the live atlas instead of opening a duplicate cache. */
+static int open_selection(Map *next,const char *path,Nav *nav,Picker *picker,
+                          unsigned *held,uint32_t *frame)
+{
+    Map *active=nav->map;
+    if (!active) return map_open(next,path);
+    if (!map_probe(next,path)) return 0;
+    if (map_same_atlas(active,next)) {
+        next->generation=active->generation;
+        next->vector_tiles=active->vector_tiles;
+        memcpy(next->palette,active->palette,sizeof(next->palette));
+        next->tiles=active->tiles;
+        next->roads=active->roads;
+        active->tiles=active->roads=NULL;
+        return 1;
+    }
+
+    /* A VTA2 atlas can hold six streams plus addresses and road options.
+       Release the handles first, keeping the old indexes for rollback. */
+    map_release_files(active);
+    map_release_files(nav->detail);
+    addresses_release_file(&picker->book);
+    if (map_open(next,path)) return 1;
+    recover(nav,picker,NULL,NULL,held,frame);
+    return 0;
+}
+
+/* Transfer a successfully opened map to the session. A shared city can
+   choose a different address book, so finish the handoff before loading it. */
+static void activate_map(Map *map,Map *next,Nav *nav,Picker *picker,Journey *journey,Catalog *catalog)
+{
+    int loaded=nav->map!=NULL;
+    int voice=VOICE_UNAVAILABLE;
+    if (loaded) {
+        voice=nav->voice;
+        if (nav->gps!=MANUAL) receiver_stop();
+        journey_close(journey);
+        search_free(picker);
+        route_free(&nav->route);
+        map_close(map);
+    }
+    *map=*next;
+    nav_init_map(nav,map);
+    *picker=(Picker){0};
+    if (map->regional==2 && map->shared[0]) {
+        journey_index(journey,map,catalog);
+        journey_sync(journey,nav,picker);
+    }
+    catalog_free(catalog);
+    if (!nav->detail) search_init_map(picker,map);
+    nav->voice=loaded ? voice : load_voice();
+    apply_preferences(nav);
+}
+
+/* Keep the active route while browsing. Commit only after a successful open. */
 static int choose_map(Map *map, Nav *nav, Picker *picker, Journey *journey,
                       uint32_t *frame, unsigned *held)
 {
@@ -748,7 +758,7 @@ static int choose_map(Map *map, Nav *nav, Picker *picker, Journey *journey,
     int loaded = nav->map != NULL;
     const char *error=NULL;
     char current[MAP_PATH]={0};
-    if (loaded) map_path(nav->detail ? nav->detail : map,"map.bin",current);
+    if (loaded) map_path(nav_address_map(nav),"map.bin",current);
     if (loaded) voice_cancel();
     catalog_scan(&c,current);
     /* Keep standalone folders from earlier releases directly launchable. */
@@ -779,7 +789,7 @@ static int choose_map(Map *map, Nav *nav, Picker *picker, Journey *journey,
             if (!dirty) sceDisplayWaitVblankStart();
             continue;
         }
-        unsigned keys = repeating(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
+        unsigned keys = input_repeat(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
         /* Defer the preview while traversing a large catalog. Selection,
            opening and planning still operate on the highlighted entry. */
         if (scrolling && !(pad.Buttons & (vertical | horizontal))) {
@@ -814,35 +824,11 @@ static int choose_map(Map *map, Nav *nav, Picker *picker, Journey *journey,
                 map_menu_loading(e,frame);
                 present(frame);
                 Map next;
-                if (map_open(&next,e->path)) {
-                    int voice=VOICE_UNAVAILABLE;
-                    if (loaded) {
-                        voice=nav->voice;
-                        if (nav->gps!=MANUAL) receiver_stop();
-                        journey_close(journey);
-                        search_free(picker);
-                        route_free(&nav->route);
-                        map_close(map);
-                    }
-                    *map=next;
-                    nav_init_map(nav,map);
-                    *picker=(Picker){0};
-                    /* Standalone exports have their own addresses, even if a
-                       linked atlas happens to share their projection. */
-                    if (map->regional==2 && map->shared[0]) {
-                        journey_index(journey,map,&c);
-                        journey_sync(journey,nav,picker);
-                    }
-                    catalog_free(&c);
-                    if (!nav->detail) {
-                        char path[MAP_PATH];
-                        search_init(picker,map,map_path(map,"addresses.bin",path)?path:NULL);
-                    }
-                    nav->voice=loaded ? voice : load_voice();
-                    apply_preferences(nav);
+                if (open_selection(&next,e->path,nav,picker,held,frame)) {
+                    activate_map(map,&next,nav,picker,journey,&c);
                     return 1;
                 }
-                e->problem=TXT_MAP_OPEN_ERROR;
+                error=tr(MAP_OPEN_ERROR);
                 dirty=1;
             }
         } else if ((keys & vertical) || (c.count>MAP_MENU_ROWS && (keys & horizontal))) {
@@ -880,9 +866,8 @@ int main(void)
     if (!pack_path(preferences.voice)) strcpy(preferences.voice,"auto");
     sceIoMkdir(SETTINGS_DIR,0777);
     saved_init(PLACES_PATH);
-    unsigned held=0, zoom=0, zoom_time=0, select_time=0;
-    int selecting=0, starting=0;
-    unsigned start_time=0;
+    unsigned held=0;
+    MapInput input={0};
     int loaded = choose_map(&map,&nav,&picker,&journey,frame,&held);
     unsigned last = sceKernelGetSystemTimeLow();
     int dirty = 1;
@@ -891,7 +876,7 @@ int main(void)
     while (running && loaded) {
         if (standby_pending()) {
             recover(&nav,&picker,NULL,NULL,&held,frame);
-            zoom=selecting=starting=0;
+            input=(MapInput){0};
             last=sceKernelGetSystemTimeLow();
             dirty=1;
             continue;
@@ -903,67 +888,27 @@ int main(void)
         if (!read_pad(&pad) || standby_pending()) continue;
         unsigned pressed = pad.Buttons & ~held;
         held = pad.Buttons;
-        unsigned both = PSP_CTRL_LTRIGGER | PSP_CTRL_RTRIGGER;
         int on_map = !editor.active && !nav.receiver.open && !nav.help &&
                      !nav.start_menu && !nav.mode_menu && picker.stage==PICK_OFF;
-        if ((!editor.active && nav.help && (pressed & PSP_CTRL_RTRIGGER)) ||
-            (on_map && (pressed & both) && (held & both)==both)) {
-            zoom=0;
-            selecting=starting=0;
+        MapActions actions=map_input(&input,on_map,held,pressed,now);
+        pressed=actions.pressed;
+        if (actions.maps || (!editor.active && nav.help && (pressed & PSP_CTRL_RTRIGGER))) {
             choose_map(&map,&nav,&picker,&journey,frame,&held);
             last=sceKernelGetSystemTimeLow();
             dirty=1;
             demo_speed=DEMO_SPEED;
             continue;
         }
-        /* Physical shoulder buttons rarely land on the same frame.
-           Briefly defer zoom so L+R followed by Back preserves the scale. */
-        if (on_map && (pressed & both)) {
-            zoom=pressed & both;
-            zoom_time=now;
-            pressed &= ~both;
-        }
-        if (!on_map) zoom=0;
-        if (zoom && (!(held & zoom) || now-zoom_time>=140000u)) {
-            pressed |= zoom;
-            zoom=0;
-        }
-        /* A tap on SELECT keeps address search. A hold opens preferences
-           without first switching to the keyboard or interrupting guidance. */
-        if (!on_map) selecting=0;
-        if (on_map && (pressed & PSP_CTRL_SELECT)) {
-            selecting=1;
-            select_time=now;
-            pressed &= ~PSP_CTRL_SELECT;
-        }
-        if (selecting && now-select_time>=650000u) {
-            selecting=0;
+        if (actions.settings) {
             open_settings(&nav,SET_RETURN);
             dirty=1;
-        } else if (selecting && !(held & PSP_CTRL_SELECT)) {
-            selecting=0;
-            pressed |= PSP_CTRL_SELECT;
         }
-        /* A tap retains the demo / recenter action. A hold opens the same
-           planner available via Square, START without firing a tap first. */
-        if (!on_map) starting=0;
-        if (on_map && (pressed & PSP_CTRL_START)) {
-            starting=1;
-            start_time=now;
-            pressed &= ~PSP_CTRL_START;
-        }
-        if ((starting && now-start_time>=650000u) ||
-            (!editor.active && nav.mode_menu && (pressed & PSP_CTRL_START))) {
-            zoom=selecting=starting=0;
+        if (actions.waypoints || (!editor.active && nav.mode_menu && (pressed & PSP_CTRL_START))) {
             nav.mode_menu=0;
             edit_waypoints(&journey,&nav,&picker,frame,&held);
             last=sceKernelGetSystemTimeLow();
             dirty=1;
             continue;
-        }
-        if (starting && !(held & PSP_CTRL_START)) {
-            starting=0;
-            pressed |= PSP_CTRL_START;
         }
         if (editor.active) dirty |= edit_settings(&nav,pressed,held,now);
         else dirty |= controls(&nav,&picker,pad,pressed,now);
@@ -981,9 +926,8 @@ int main(void)
         }
         dirty |= refresh_theme(now,&nav,NULL,dirty && (!nav.playing || pressed));
         int panning=axis(pad.Lx) || axis(pad.Ly) ||
-            (held & (PSP_CTRL_LEFT|PSP_CTRL_RIGHT|PSP_CTRL_UP|PSP_CTRL_DOWN|both)) ||
-            (pressed & both);
-        int interactive=on_map && !paused && !nav.receiver.open && !selecting;
+            (held & (PAD_DIRECTIONS|PAD_TRIGGERS)) || (pressed & PAD_TRIGGERS);
+        int interactive=on_map && !paused && !nav.receiver.open && !input.select.button;
         dirty |= nav_follow_tick(&nav,panning ? 0 : dt,preferences.return_seconds,interactive);
         if (dirty) {
             journey_sync(&journey,&nav,&picker);
@@ -1005,7 +949,7 @@ int main(void)
             sceDisplayWaitVblankStart();
         }
     }
-    close_receiver();
+    receiver_shutdown();
     if (loaded) {
         voice_close();
         search_free(&picker);

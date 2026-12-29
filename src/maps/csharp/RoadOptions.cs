@@ -11,6 +11,9 @@ internal sealed class RoadOptions : IDisposable
     readonly uint[] offsets;
     readonly int start, end;
     readonly Dictionary<int,byte[]> cache=[];
+    // Keep a conservative set of profiles with exactly the same edits on
+    // every visited edge. Bit zero denotes MCZ2 without OPT1 and is separate.
+    public int EquivalentMasks { get; private set; } = 0xfe;
     public RoadOptions(string path, int mode, int bytes, int packedBytes, int expectedVertexBegin=0)
     {
         file=File.OpenRead(path);
@@ -90,13 +93,16 @@ internal sealed class RoadOptions : IDisposable
             while(p<stop)
             {
                 int code=checked((int)Number());
-                bool active=(code&1)==0 || (Bits()&(1<<flags))!=0;
+                int mask=(code&1)==0 ? 0xfe : Bits();
+                bool active=(mask&(1<<flags))!=0;
+                EquivalentMasks &= active ? mask : ~mask;
                 int index=(code>>2)-1;
                 if(index>=original.Length)throw new InvalidDataException("Invalid OPT1 arc");
                 var a=index<0 ? (To:(int)Number(),Weight:Number(),Via:(int)Number()) : original[index];
                 if((code&2)!=0)
                 {
                     uint length=Number();
+                    if(active) EquivalentMasks &= (flags&1)!=0 ? 0xaa : 0x54;
                     if((flags&1)!=0)a.Weight=length;
                 }
                 if(a.To<start||a.To>=end||a.Via!=0&&(a.Via<start||a.Via>=end)||a.Weight==0)

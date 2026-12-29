@@ -477,10 +477,10 @@ int main(void)
         }
         if (!settings_shot()) failed++;
 #endif
-        FILE *rail=map_file(&map,"railtime.bin");
+        MapStream *rail=map_file(&map,"railtime.bin");
         const Case *list=rail ? rail_cases : cases;
         unsigned total=rail ? sizeof(rail_cases)/sizeof(*rail_cases) : sizeof(cases)/sizeof(*cases);
-        if (rail) fclose(rail);
+        if (rail) mapio_close(rail);
         FILE *profiles=NULL;
         if (use_profiles) {
             profiles=fopen(REPORT "profiles.tsv","w");

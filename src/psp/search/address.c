@@ -74,7 +74,7 @@ static int valid_entry(const char *pool, uint32_t bytes, uint32_t offset,
 void addresses_release_file(Addresses *a)
 {
     if (!a) return;
-    if (a->file) fclose(a->file);
+    if (a->file) mapio_close(a->file);
     a->file=NULL;
 }
 
@@ -93,20 +93,20 @@ void addresses_close(Addresses *a)
 static int read_city(Addresses *a, const AddressHeader *h)
 {
     if (h->streets > 12000 || h->houses > 120000 || h->bytes > 1024*1024) return 0;
-    FILE *f = a->file;
+    MapStream *f = a->file;
     size_t street_bytes = (h->streets+1)*sizeof(Street);
     size_t house_bytes = h->houses*sizeof(CityHouse);
     long expected = (long)(sizeof(*h) + street_bytes + house_bytes + h->bytes);
-    if (fseek(f,0,SEEK_END) || ftell(f) != expected || fseek(f,sizeof(*h),SEEK_SET))
+    if (mapio_seek(f,0,SEEK_END) || mapio_tell(f) != expected || mapio_seek(f,sizeof(*h),SEEK_SET))
         return 0;
 
     a->streets = malloc(street_bytes);
     if (house_bytes) a->city_houses = malloc(house_bytes);
     a->numbers = a->strings = malloc(h->bytes);
     if (!a->streets || !a->strings || (house_bytes && !a->city_houses) ||
-        fread(a->streets,1,street_bytes,f) != street_bytes ||
-        (house_bytes && fread(a->city_houses,1,house_bytes,f) != house_bytes) ||
-        fread(a->strings,1,h->bytes,f) != h->bytes || !valid_pool(a->strings,h->bytes,NULL) ||
+        mapio_read(a->streets,1,street_bytes,f) != street_bytes ||
+        (house_bytes && mapio_read(a->city_houses,1,house_bytes,f) != house_bytes) ||
+        mapio_read(a->strings,1,h->bytes,f) != h->bytes || !valid_pool(a->strings,h->bytes,NULL) ||
         a->streets[0].first || a->streets[h->streets].first != h->houses)
         return 0;
     for (uint32_t i = 0; i < h->streets; ++i) {
@@ -121,7 +121,7 @@ static int read_city(Addresses *a, const AddressHeader *h)
         const CityHouse *b = &a->city_houses[i];
         if (!valid_entry(a->strings,h->bytes,b->number,b->x,b->y,HALF_W,HALF_H)) return 0;
     }
-    fclose(f);
+    mapio_close(f);
     a->file = NULL;
     return 1;
 }
@@ -159,9 +159,9 @@ House address_house(const Addresses *a, uint32_t id)
 
 static int read_region(Addresses *a, const AddressHeader *h)
 {
-    FILE *f = a->file;
+    MapStream *f = a->file;
     RegionalIndex r;
-    if (fread(&r,sizeof(r),1,f) != 1 || h->streets > 200000 || h->houses > 10000000 ||
+    if (mapio_read(&r,sizeof(r),1,f) != 1 || h->streets > 200000 || h->houses > 10000000 ||
         h->bytes > 3584*1024 || r.data_bytes > 512*1024*1024 ||
         !r.page_bytes || r.page_bytes > 1024*1024 || r.max_houses > h->houses)
         return 0;
@@ -170,14 +170,14 @@ static int read_region(Addresses *a, const AddressHeader *h)
     if (street_bytes + h->bytes + r.page_bytes + ids*sizeof(uint32_t) > 3584*1024)
         return 0;
     a->data_offset = (long)(sizeof(*h)+sizeof(r)+street_bytes+h->bytes);
-    if (fseek(f,0,SEEK_END) || ftell(f) != a->data_offset + (long)r.data_bytes ||
-        fseek(f,sizeof(*h)+sizeof(r),SEEK_SET)) return 0;
+    if (mapio_seek(f,0,SEEK_END) || mapio_tell(f) != a->data_offset + (long)r.data_bytes ||
+        mapio_seek(f,sizeof(*h)+sizeof(r),SEEK_SET)) return 0;
     a->streets = malloc(street_bytes);
     a->houses = malloc(r.page_bytes);
     a->strings = malloc(h->bytes);
     if (!a->streets || !a->houses || !a->strings ||
-        fread(a->streets,1,street_bytes,f) != street_bytes ||
-        fread(a->strings,1,h->bytes,f) != h->bytes || a->strings[h->bytes-1] ||
+        mapio_read(a->streets,1,street_bytes,f) != street_bytes ||
+        mapio_read(a->strings,1,h->bytes,f) != h->bytes || a->strings[h->bytes-1] ||
         a->streets[0].offset || a->streets[h->streets].offset != r.data_bytes)
         return 0;
     for (uint32_t i = 0; i < h->streets; ++i) {
@@ -195,10 +195,10 @@ int addresses_open(Addresses *a, const Map *map, const char *path)
 {
     if (!a) return 0;
     *a = (Addresses){.current=-1};
-    if (!map || !path || !(a->file=fopen(path,"rb"))) return 0;
+    if (!map || !path || !(a->file=mapio_open(path))) return 0;
     AddressHeader h;
     a->regional = map->regional;
-    if (fread(&h,sizeof(h),1,a->file) != 1 ||
+    if (mapio_read(&h,sizeof(h),1,a->file) != 1 ||
         memcmp(h.magic,a->regional ? "ADR2" : "ADR1",4) ||
         !h.streets || !h.bytes || h.lat != map->lat ||
         h.lon != map->lon || h.m_per_lon != map->m_per_lon ||
@@ -220,18 +220,18 @@ int addresses_reopen(Addresses *a, const Map *m)
     char path[MAP_PATH];
     int n=snprintf(path,sizeof(path),"%saddresses.bin",m->directory);
     if (n<0 || n>=MAP_PATH) return 0;
-    FILE *f=fopen(path,"rb");
+    MapStream *f=mapio_open(path);
     if (!f) return 0;
     AddressHeader h;
     RegionalIndex r;
     uint32_t bytes=a->data_offset-sizeof(h)-sizeof(r)-(a->street_count+1)*sizeof(Street);
-    if (fread(&h,sizeof(h),1,f)!=1 || memcmp(h.magic,"ADR2",4) ||
+    if (mapio_read(&h,sizeof(h),1,f)!=1 || memcmp(h.magic,"ADR2",4) ||
         h.streets!=a->street_count || h.houses!=a->house_count || h.bytes!=bytes ||
         h.lat!=m->lat || h.lon!=m->lon || h.m_per_lon!=m->m_per_lon ||
-        fread(&r,sizeof(r),1,f)!=1 || r.data_bytes!=a->streets[a->street_count].offset ||
+        mapio_read(&r,sizeof(r),1,f)!=1 || r.data_bytes!=a->streets[a->street_count].offset ||
         r.max_houses!=a->max_houses || r.page_bytes!=a->page_bytes ||
-        fseek(f,0,SEEK_END) || ftell(f)!=a->data_offset+(long)r.data_bytes) {
-        fclose(f);
+        mapio_seek(f,0,SEEK_END) || mapio_tell(f)!=a->data_offset+(long)r.data_bytes) {
+        mapio_close(f);
         return 0;
     }
     a->file=f;
@@ -255,11 +255,11 @@ int address_load(Addresses *a, uint32_t id)
     uint32_t bytes = s[1].offset - s->offset - sizeof(Page);
     Page p;
     int half=a->regional==2 ? WIDE_HALF : REGION_HALF_W;
-    if (bytes > a->page_bytes || fseek(a->file,a->data_offset+s->offset,SEEK_SET) ||
-        fread(&p,sizeof(p),1,a->file) != 1 || p.count > a->max_houses ||
+    if (bytes > a->page_bytes || mapio_seek(a->file,a->data_offset+s->offset,SEEK_SET) ||
+        mapio_read(&p,sizeof(p),1,a->file) != 1 || p.count > a->max_houses ||
         p.x < -half || p.x >= half || p.y < -half || p.y >= half ||
         p.bytes > bytes || p.count*sizeof(House)+p.bytes != bytes ||
-        (bytes && fread(a->houses,1,bytes,a->file) != bytes)) return 0;
+        (bytes && mapio_read(a->houses,1,bytes,a->file) != bytes)) return 0;
     a->numbers = (char *)(a->houses+p.count);
     if (p.bytes && !valid_pool(a->numbers,p.bytes,NULL)) return 0;
     for (uint32_t i = 0; i < p.count; ++i) {

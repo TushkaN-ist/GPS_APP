@@ -143,6 +143,12 @@ namespace Exporter
                 var match = pair.Value.Match(source);
                 if (!match.Success) continue;
                 string[] args = match.Groups.Cast<Group>().Skip(1).Select(c => c.Value).ToArray();
+                if (pair.Key == "P_PART") args[1] = Worker(args[1]);
+                if (pair.Key == "P_NO_LINKS" || pair.Key == "P_FEW_LINKS")
+                {
+                    args[0] = Worker(args[0]);
+                    args[1] = Worker(args[1]);
+                }
                 if (pair.Key == "P_DEMO")
                     args[0] = string.Join(" / ", args[0].Split('/').Select(s => s.Trim()).Select(s =>
                         s.EndsWith(" м", StringComparison.Ordinal) ? F("P_METRES", s.Substring(0, s.Length - 2)) : Worker(s)));

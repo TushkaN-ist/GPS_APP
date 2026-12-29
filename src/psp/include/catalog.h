@@ -19,7 +19,7 @@ typedef struct {
     int incomplete;
 } Catalog;
 
-/* Scan ./maps/<folder>/map.bin and a standalone ./map.bin if present. */
+/* Scan map folders, .gpsmap archives and a standalone ./map.bin if present. */
 void catalog_scan(Catalog *c, const char *active_path);
 void catalog_move(Catalog *c, int step);
 void catalog_free(Catalog *c);

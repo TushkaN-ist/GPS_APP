@@ -74,7 +74,8 @@ try {
     $public = "$root/releases/v0.21"
     New-Item -ItemType Directory -Force $public,"$template/languages","$exporter/languages",
         "$exporter/engine/native","$exporter/engine/licenses","$game/maps/example" | Out-Null
-    foreach ($file in "$root/docs/START-Vector.txt","$game/maps/example/map.bin","$public/GPS-local-map.zip",
+    foreach ($file in "$root/docs/RegionalUpdates.md","$root/docs/osm-moscow.gpspatch.example",
+                     "$root/docs/START-Vector.txt","$game/maps/example/map.bin","$public/GPS-local-map.zip",
                      "$exporter/MapExporter.exe","$exporter/README.txt","$exporter/languages/en.ini","$exporter/engine/map_export.exe") {
         'fixture' | Set-Content -LiteralPath $file
     }
@@ -97,6 +98,10 @@ try {
         $zip = [IO.Compression.ZipFile]::OpenRead("$public/$archive")
         try {
             $prefix = if ($archive -like 'GPS-Map-*') { 'Exporter/template/GPS_VEC/' } else { 'GPS_VEC/' }
+            $docs = if ($archive -like 'GPS-Map-*') { 'Exporter/docs/' } else { 'docs/' }
+            if (!$zip.GetEntry("${docs}RegionalUpdates.md") -or !$zip.GetEntry("${docs}osm-moscow.gpspatch.example")) {
+                throw "Missing update instructions in $archive"
+            }
             $expected = $appFiles | ForEach-Object { "$prefix$_" }
             $actual = $zip.Entries.FullName | Where-Object { $_ -like "$prefix*" }
             if (Compare-Object $expected $actual -CaseSensitive) {throw "Unexpected application files in $archive"}

@@ -15,6 +15,14 @@ typedef struct {
     const float *scales; /* Physical metres / projected metre between calls. Owned by rides. */
 } RailRide;
 
+/* Diagnostic for a direct route retained after a public transport search.
+   Zero also covers profiles for which no transit search was requested. */
+enum {
+    TRANSIT_NONE, TRANSIT_NO_DATA, TRANSIT_ERROR, TRANSIT_NO_LINES,
+    TRANSIT_NO_START, TRANSIT_NO_END, TRANSIT_NO_TRANSFER,
+    TRANSIT_NOT_SHORTER, TRANSIT_NOT_FASTER
+};
+
 /* Node IDs include both endpoints. Distance is in decimetres. */
 typedef struct Route {
     uint32_t *ids;
@@ -25,7 +33,8 @@ typedef struct Route {
     uint32_t cost; /* CH score, for comparing a local path with a ferry alternative. */
     RailRide *rides;
     unsigned ride_count;
-    int timetable; /* 0 disabled, 1 loaded, -1 requested but unavailable */
+    signed char timetable; /* 0 disabled, 1 loaded, -1 requested but unavailable */
+    unsigned char transit_status;
     unsigned plan_date; /* YYYYMMDD, Moscow time */
     struct Route *walk; /* Optional owned continuation. Never mix car and foot IDs. */
 } Route;
@@ -100,7 +109,7 @@ void route_free(Route *route);
    search and a sequential scan of the opposite border labels. */
 typedef struct { uint32_t cost,node,gap; } Reach;
 int region_reach(const Map *map,unsigned mode,Point pin,int reverse,int fallback,
-                 FILE *labels,unsigned count,Reach *reach,unsigned ports);
+                 MapStream *labels,unsigned count,Reach *reach,unsigned ports);
 
 /* Internal backend for the indexed graph. Called by the route_find family. */
 int region_walk_path(const Map *m,uint32_t start,uint32_t goal,Route *out);

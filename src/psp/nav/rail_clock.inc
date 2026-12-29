@@ -7,10 +7,10 @@ typedef struct {
 } RailClockHeader;
 _Static_assert(sizeof(RailClockHeader)==44,"Invalid RLT1 header");
 
-static int rail_clock_load(RailData *d,FILE *file,unsigned date)
+static int rail_clock_load(RailData *d,MapStream *file,unsigned date)
 {
     RailClockHeader h;
-    if (fread(&h,sizeof(h),1,file)!=1 || memcmp(h.magic,"RLT1",4) || (h.version!=1 && h.version!=2) ||
+    if (mapio_read(&h,sizeof(h),1,file)!=1 || memcmp(h.magic,"RLT1",4) || (h.version!=1 && h.version!=2) ||
         h.lines>d->h.lines || !h.lines || h.windows>64000 || !h.windows ||
         h.trains>12000 || !h.trains || h.trains+d->h.lines>65535 ||
         h.calls>160000 || !h.calls) return 0;
@@ -19,8 +19,8 @@ static int rail_clock_load(RailData *d,FILE *file,unsigned date)
     /* v2 adds one bit per service date, including the day before the
        snapshot. The last day may occupy bit 31. v1 trains run daily. */
     unsigned size=h.lines*4+h.windows*8+h.trains*(h.version==2 ? 20 : 16)+h.calls*12;
-    if (fseek(file,0,SEEK_END) || ftell(file)!=(long)(size+sizeof(h)) ||
-        fseek(file,sizeof(h),SEEK_SET)) return 0;
+    if (mapio_seek(file,0,SEEK_END) || mapio_tell(file)!=(long)(size+sizeof(h)) ||
+        mapio_seek(file,sizeof(h),SEEK_SET)) return 0;
     if (d->schedule ? d->schedule->h.transit_crc!=h.scheduled_crc :
                       !timetable_transit(d,h.plain_crc)) return 0;
 
@@ -29,7 +29,7 @@ static int rail_clock_load(RailData *d,FILE *file,unsigned date)
     unsigned prefix=d->h.lines*16;
     uint32_t *data=malloc(size+prefix);
     if (!data) return 0;
-    if (fread(data,1,size,file)!=size || crc32(0,(Bytef *)data,size)!=h.crc) goto bad;
+    if (mapio_read(data,1,size,file)!=size || crc32(0,(Bytef *)data,size)!=h.crc) goto bad;
     RailWindow *windows=(RailWindow *)(data+h.lines);
     uint32_t *calendar=(uint32_t *)(windows+h.windows);
     RailLine *lines=(RailLine *)(calendar+(h.version==2 ? h.trains : 0));

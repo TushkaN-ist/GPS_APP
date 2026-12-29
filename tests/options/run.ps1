@@ -23,7 +23,7 @@ try {
         if ($LASTEXITCODE) {throw 'Failed to build road_options'}
     }
     $OptionsExe = (Get-Item -LiteralPath $OptionsExe).FullName
-    $objects = foreach ($source in 'map/map.c','nav/route.c','nav/region_route.c','map/region_tiles.c','map/vector.c','ui/font.S') {
+    $objects = foreach ($source in 'map/map.c','map/map_io.c','nav/route.c','nav/region_route.c','map/region_tiles.c','map/vector.c','ui/font.S') {
         $obj = Join-Path $Work ([IO.Path]::GetFileNameWithoutExtension($source)+'.o')
         & gcc -std=c11 -O2 -Isrc/psp/include -c "src/psp/$source" -o $obj
         if ($LASTEXITCODE) {throw "Failed to compile $source"}

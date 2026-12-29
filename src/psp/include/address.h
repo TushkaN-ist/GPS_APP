@@ -27,7 +27,7 @@ typedef struct {
     House *houses; /* ADR2 page, including its pool of numbers. */
     char *strings;
     int regional;
-    FILE *file;
+    MapStream *file;
     long data_offset;
     uint32_t max_houses, page_bytes, loaded_count;
     int current;

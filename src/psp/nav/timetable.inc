@@ -25,12 +25,12 @@ static int timetable_map(const Map *m,uint32_t expected)
     char path[MAP_PATH];
     if (m->shared[0]) snprintf(path,sizeof(path),"links/%s/map.bin",m->shared);
     else if (!map_path(m,"map.bin",path)) return 0;
-    FILE *f=fopen(path,"rb");
+    MapStream *f=mapio_open(path);
     if (!f) return 0;
     uint8_t header[112];
-    int ok=fread(header,1,sizeof(header),f)==sizeof(header) && fgetc(f)==EOF &&
+    int ok=mapio_read(header,1,sizeof(header),f)==sizeof(header) && mapio_getc(f)==EOF &&
            !memcmp(header,"WLD1",4) && crc32(0,header,sizeof(header))==expected;
-    fclose(f);
+    mapio_close(f);
     return ok;
 }
 
@@ -44,7 +44,7 @@ static int timetable_transit(RailData *d,uint32_t expected)
     unsigned left=12*d->h.calls;
     while (left) {
         unsigned bytes=left<12*d->capacity ? left : 12*d->capacity;
-        if (fread(d->c,1,bytes,d->file)!=bytes) return 0;
+        if (mapio_read(d->c,1,bytes,d->file)!=bytes) return 0;
         sum=crc32(sum,(const Bytef *)d->c,bytes);
         left-=bytes;
     }
@@ -53,7 +53,7 @@ static int timetable_transit(RailData *d,uint32_t expected)
     left=d->h.strings;
     while (left) {
         unsigned bytes=left<sizeof(block) ? left : sizeof(block);
-        if (fread(block,1,bytes,d->file)!=bytes) return 0;
+        if (mapio_read(block,1,bytes,d->file)!=bytes) return 0;
         sum=crc32(sum,block,bytes);
         left-=bytes;
     }
@@ -62,19 +62,19 @@ static int timetable_transit(RailData *d,uint32_t expected)
 
 /* Convert weekday masks to three bits for service yesterday, today and
    tomorrow. A bus departing at 25:00 belongs to the previous service day. */
-static int timetable_load(Schedule *s,RailData *d,const Map *m,FILE *f)
+static int timetable_load(Schedule *s,RailData *d,const Map *m,MapStream *f)
 {
     ScheduleHeader *h=&s->h;
-    if (fread(h,sizeof(*h),1,f)!=1 || memcmp(h->magic,"SCH1",4) || h->version!=1 ||
+    if (mapio_read(h,sizeof(*h),1,f)!=1 || memcmp(h->magic,"SCH1",4) || h->version!=1 ||
         h->lines!=d->h.lines || h->first>=h->lines || !h->calendars || h->calendars>65535 ||
         !h->trips || h->trips>500000 || !h->bytes || h->bytes>4000000) return 0;
     unsigned n=h->lines-h->first;
     unsigned size=h->calendars*12+n*12+h->trips*6+h->bytes;
-    if (size>4*1024*1024 || fseek(f,0,SEEK_END) || ftell(f)!=(long)(size+sizeof(*h)) ||
-        fseek(f,sizeof(*h),SEEK_SET) || !timetable_map(m,h->map_crc) ||
+    if (size>4*1024*1024 || mapio_seek(f,0,SEEK_END) || mapio_tell(f)!=(long)(size+sizeof(*h)) ||
+        mapio_seek(f,sizeof(*h),SEEK_SET) || !timetable_map(m,h->map_crc) ||
         !timetable_transit(d,h->transit_crc)) return 0;
     s->cal=malloc(size);
-    if (!s->cal || fread(s->cal,1,size,f)!=size ||
+    if (!s->cal || mapio_read(s->cal,1,size,f)!=size ||
         crc32(0,(const Bytef *)s->cal,size)!=h->crc) return 0;
     s->lines=(TimedLine *)(s->cal+h->calendars);
     s->trips=(TimedTrip *)(s->lines+n);

@@ -7,11 +7,23 @@ namespace Maps;
 
 // Public protocol used by the WinForms front end. A separate worker owns all
 // large arrays, native children and scratch files. Only its supervisor installs.
-internal sealed record Export(string Name, string[] Inputs, string Game, double[] Center, double[] Demo)
+internal sealed partial record Export(string Name, string[] Inputs, string Game, double[] Center, double[] Demo,
+    double MaxPartKm = (2 * Graph.WideHalf - 4) / 1000d, bool Container = true, int VolumeMiB = 1900)
 {
     private static readonly string Engine = AppContext.BaseDirectory;
     private static readonly string Template = Path.GetFullPath(Path.Combine(Engine, "../template/GPS_VEC"));
-    private static void Progress(int value, string text) => Console.WriteLine($"PROGRESS {value} {text}");
+    private static Action<int,string> partProgress;
+    private static int lastProgress;
+    private static void Report(int value, string text)
+    {
+        lastProgress = Math.Max(value, lastProgress);
+        Console.WriteLine($"PROGRESS {lastProgress} {text}");
+    }
+    private static void Progress(int value, string text)
+    {
+        if (partProgress != null) partProgress(value, text);
+        else Report(value, text);
+    }
 
     private static Export Parse(string json)
     {
@@ -64,7 +76,23 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
                     throw new ArgumentException(error);
             return result;
         }
-        return new(name, files.ToArray(), game, Points("center", 2), Points("demo", 4));
+        var job = new Export(name, files.ToArray(), game, Points("center", 2), Points("demo", 4));
+        if (root.TryGetProperty("container", out var container))
+            job = job with { Container = container.GetBoolean() };
+        if (job.Container && root.TryGetProperty("volumeMiB", out var volume))
+        {
+            if (volume.ValueKind != JsonValueKind.Number || !volume.TryGetInt32(out int size) || size is < 1 or > 2047)
+                throw new ArgumentException("Проверьте размер тома. Допустимо от 1 до 2047 МиБ.");
+            job = job with { VolumeMiB = size };
+        }
+        if (root.TryGetProperty("maxPartKm", out var span))
+        {
+            double limit = span.GetDouble();
+            if (!double.IsFinite(limit) || limit < 1 || limit > job.MaxPartKm)
+                throw new ArgumentException("Проверьте размер фрагмента карты.");
+            job = job with { MaxPartKm = limit };
+        }
+        return job;
     }
 
     private static void Check(string marker)
@@ -113,7 +141,10 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
             Check(marker);
             if (worker.ExitCode != 0)
                 throw new InvalidDataException(error ?? $"Не удалось обработать карту (код {worker.ExitCode}). Проверьте объём свободной памяти и места для временных файлов.");
-            string installed = job.Install(Path.Combine(work.FullName, "result"), marker);
+            string group = Path.Combine(work.FullName, "group");
+            string installed = job.Container ? job.InstallPacked(Path.Combine(work.FullName,"packed"),marker) : Directory.Exists(group)
+                ? job.InstallGroup(group, marker)
+                : job.Install(Path.Combine(work.FullName, "result"), marker);
             Progress(100, "Карта готова");
             Console.WriteLine("RESULT " + installed);
         }
@@ -153,7 +184,7 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
     {
         string slug = Slug(), maps = Path.Combine(Game, "maps");
         string dst = Path.Combine(maps, slug);
-        for (int i = 2; Path.Exists(dst); i++) dst = Path.Combine(maps, $"{slug}-{i}");
+        for (int i = 2; Path.Exists(dst) || Path.Exists(dst+".gpsmap"); i++) dst = Path.Combine(maps, $"{slug}-{i}");
         bool fresh = !Directory.Exists(Game);
         string parent = fresh ? Path.GetDirectoryName(Game) : maps;
         Directory.CreateDirectory(parent);
@@ -168,55 +199,63 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
         bool published = false;
         try
         {
-            string output = stage;
-            if (fresh)
-            {
-                foreach (string file in Directory.EnumerateFiles(Template, "*", SearchOption.AllDirectories))
-                {
-                    string target = Path.Combine(stage, Path.GetRelativePath(Template, file));
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    File.Copy(file, target);
-                }
-                output = Path.Combine(stage, "maps", Path.GetFileName(dst));
-                Directory.CreateDirectory(output);
-            }
-            var buffer = new byte[4 << 20];
-            long copied = 0;
-            foreach (var file in files)
-            {
-                string target = Path.Combine(output, Path.GetRelativePath(result, file.FullName));
-                Directory.CreateDirectory(Path.GetDirectoryName(target));
-                using var src = file.OpenRead();
-                using var to = File.Open(target, FileMode.CreateNew, FileAccess.Write);
-                int n;
-                while ((n = src.Read(buffer)) != 0)
-                {
-                    Check(marker);
-                    to.Write(buffer, 0, n);
-                    copied += n;
-                }
-            }
-            if (copied != total) throw new IOException("Не все данные карты скопированы.");
+            if (fresh) CopyTemplate(stage);
+            string output = fresh ? Path.Combine(stage,"maps",Path.GetFileName(dst)) : stage;
+            CopyFiles(files, result, output, total, marker);
             Progress(99, "Завершение установки");
-            Check(marker);
-            string destination = fresh ? Game : dst;
-            if (Path.Exists(destination)) throw new IOException($"Папка {destination} уже занята. Повторите экспорт.");
-            // A scanner can briefly keep a newly copied file open on Windows.
-            // Keep the staging directory private and never replace another export.
-            for (int attempt = 0; ; attempt++)
-            {
-                try { Directory.Move(stage, destination); break; }
-                catch (Exception ex) when (attempt < 8 && ex is IOException or UnauthorizedAccessException
-                    && Directory.Exists(stage) && !Path.Exists(destination))
-                {
-                    Thread.Sleep(125);
-                    Check(marker);
-                }
-            }
+            MoveNew(stage, fresh ? Game : dst, marker);
             published = true;
             return dst;
         }
         finally { if (!published) Clean(stage); }
+    }
+
+    private static void CopyTemplate(string stage)
+    {
+        foreach (string file in Directory.EnumerateFiles(Template, "*", SearchOption.AllDirectories))
+        {
+            string target = Path.Combine(stage, Path.GetRelativePath(Template, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            File.Copy(file, target);
+        }
+    }
+
+    private static void CopyFiles(FileInfo[] files, string source, string destination, long total, string marker)
+    {
+        var buffer = new byte[4 << 20];
+        long copied = 0;
+        foreach (var file in files)
+        {
+            string target = Path.Combine(destination, Path.GetRelativePath(source, file.FullName));
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            using var src = file.OpenRead();
+            using var to = File.Open(target, FileMode.CreateNew, FileAccess.Write);
+            int n;
+            while ((n = src.Read(buffer)) != 0)
+            {
+                Check(marker);
+                to.Write(buffer, 0, n);
+                copied += n;
+            }
+        }
+        if (copied != total) throw new IOException("Не все данные карты скопированы.");
+    }
+
+    private static void MoveNew(string stage, string destination, string marker)
+    {
+        Check(marker);
+        if (Path.Exists(destination)) throw new IOException($"Папка {destination} уже занята. Повторите экспорт.");
+        // A scanner can briefly keep a newly copied file open on Windows.
+        for (int attempt = 0; ; attempt++)
+        {
+            try { Directory.Move(stage, destination); return; }
+            catch (Exception ex) when (attempt < 8 && ex is IOException or UnauthorizedAccessException
+                && Directory.Exists(stage) && !Path.Exists(destination))
+            {
+                Thread.Sleep(125);
+                Check(marker);
+            }
+        }
     }
 
     public static void Compile()
@@ -225,14 +264,29 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
             !File.Exists("job.json")) throw new InvalidOperationException("Use --config FILE.json");
         var job = Parse(File.ReadAllText("job.json"));
         Directory.CreateDirectory("result");
-        var projection = job.Prepare(out var files);
-        var demo = job.Routes(files, projection);
-        if (RegionAddresses.Build(files, projection, Graph.WideHalf, job.Name, demo, Path.GetFullPath("result/addresses.bin"), Progress))
+        var projection = job.Prepare(out var files, out var spans);
+        bool capacity = false;
+        if (projection.HasValue)
+        {
+            try
+            {
+                job.CompileMap(files, projection.Value);
+                if (job.Container) job.PackResult("result",job.GroupId());
+                return;
+            }
+            catch (MapCapacityException ex) { Console.WriteLine(ex.Message); capacity = true; }
+        }
+        job.CompileGroup(files, spans, capacity);
+    }
+
+    private void CompileMap(string[] files, Projection projection)
+    {
+        var demo = Routes(files, projection);
+        if (RegionAddresses.Build(files, projection, Graph.WideHalf, Name, demo, Path.GetFullPath("result/addresses.bin"), Progress))
             Native("export_check", ["--addresses"], "result");
         var sources = files.Select(f => Path.ChangeExtension(f, ".geo")).ToArray();
         RegionTiles.Build(files, sources, "result/tiles.nam", i =>
-            Progress(70 + 9*i/files.Length, $"Геометрия дорог, водоёмов и зданий · {i+1}/{files.Length}"));
-        foreach (var file in files) File.Delete(file);
+            Progress(70 + 9*i/files.Length, $"Геометрия дорог, водоёмов и зданий · {i+1}/{files.Length}"), projection);
         Progress(80, "Векторные секторы и обзорные масштабы");
         Directory.CreateDirectory("assets");
         File.Copy(Path.Combine(Engine, "native/assets/font.bin"), "assets/font.bin");
@@ -241,15 +295,17 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
         Progress(94, "Проверка атласа и размера файлов");
         Native("export_check", ["--map"], "result");
         foreach (var file in new DirectoryInfo("result").GetFiles("*", SearchOption.AllDirectories))
-            if (file.Length is <= 0 or > int.MaxValue)
+            if (file.Length > int.MaxValue) throw new MapCapacityException("Размер файла карты превышает 2 ГиБ.");
+            else if (file.Length <= 0)
                 throw new InvalidDataException($"Некорректный размер {file.Name}. Лимит PSP на файл меньше 2 ГиБ.");
     }
 
-    private Projection Prepare(out string[] files)
+    private Projection? Prepare(out string[] files, out double[] spans)
     {
         var notice = new List<string> { Descriptors.Copyright, Descriptors.Source,
             "Map data and derived database licensed under the Open Database License 1.0", Descriptors.License, "", Name };
         files = new string[Inputs.Length];
+        spans = new double[Inputs.Length];
         double west = 180, east = -180, south = 90, north = -90;
         for (int i = 0; i < files.Length; i++)
         {
@@ -281,6 +337,7 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
                 });
                 if (w > e) throw new InvalidDataException($"Не удалось прочитать {name}. В файле нет границ или дорог с координатами.");
             }
+            spans[i] = SpanKm(w, e, s, n);
             west = Math.Min(west, w); east = Math.Max(east, e);
             south = Math.Min(south, s); north = Math.Max(north, n);
         }
@@ -288,6 +345,7 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
         var grid = new Projection(lat, lon);
         Console.WriteLine($"Границы {south:F6}, {west:F6} — {north:F6}, {east:F6}");
         Console.WriteLine($"Центр {lat:F6}, {lon:F6}. Охват {(east-west)*grid.Scale/1000:F1} × {(north-south)*111.32:F1} км.");
+        if (SpanKm(west, east, south, north) > MaxPartKm) return null;
         if (Math.Abs(lat) >= 90 || east-west > 180 ||
             Math.Max(Math.Max(lon-west, east-lon)*grid.Scale, Math.Max(north-lat, lat-south)*111320) >= Graph.WideHalf - .5)
             throw new InvalidDataException("Карта выходит за пределы 786 км от центра по одной из осей. Используйте автоцентр или меньшие соседние фрагменты без пересечения 180°.");
@@ -326,7 +384,8 @@ internal sealed record Export(string Name, string[] Inputs, string Game, double[
                 return;
             }
             long bytes = new FileInfo(dest).Length;
-            if (bytes is < 32 or > int.MaxValue)
+            if (bytes > int.MaxValue) throw new MapCapacityException("Размер файла карты превышает 2 ГиБ.");
+            if (bytes < 32)
                 throw new InvalidDataException($"Некорректный размер {dest}. Лимит PSP на файл меньше 2 ГиБ.");
             sizes[index + (winter ? 3 : 0)] = (uint)bytes;
             Progress(progress + 3, "Варианты маршрута · " + labels[index]);

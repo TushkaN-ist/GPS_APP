@@ -91,6 +91,12 @@ void search_init(Picker *s, const Map *map, const char *path)
     if (!s->ids) addresses_close(&s->book);
 }
 
+void search_init_map(Picker *s, const Map *map)
+{
+    char path[MAP_PATH];
+    search_init(s,map,map_path(map,"addresses.bin",path) ? path : NULL);
+}
+
 void search_free(Picker *s)
 {
     free(s->ids);

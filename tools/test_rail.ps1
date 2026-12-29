@@ -29,7 +29,7 @@ try {
             New-Item -ItemType HardLink -Path "$dir/$name" -Target $src | Out-Null
         }
         $env:PATH="$Toolchain/bin;$oldPath"
-        $sources='src/psp/map/map.c','src/psp/nav/route.c','src/psp/nav/region_route.c',
+        $sources='src/psp/map/map.c','src/psp/map/map_io.c','src/psp/nav/route.c','src/psp/nav/region_route.c',
                  'src/psp/map/region_tiles.c','src/psp/map/vector.c','src/psp/ui/font.S',
                  'src/psp/nav/nav.c','src/psp/nav/reacquire.c','src/psp/nav/heading.c',
                  'src/psp/nav/maneuver.c','src/psp/app/lang.c'

@@ -61,16 +61,16 @@ static int valid(const Dictionary *d,size_t size)
     return pos==size;
 }
 
-static void load(FILE *f,const Entry *e,Dictionary *d)
+static void load(MapStream *f,const Entry *e,Dictionary *d)
 {
     if (!e->count || e->size>LIMIT || e->count>e->size/8 ||
         !e->packed || e->packed>LIMIT || e->offset>0x7fffffffu-e->packed ||
-        fseek(f,(long)e->offset,SEEK_SET)) return;
+        mapio_seek(f,(long)e->offset,SEEK_SET)) return;
     uint32_t *data=malloc(e->size);
     if (!data) return;
     unsigned char *packed=malloc(e->packed);
     uLongf bytes=e->size;
-    int ok=packed && fread(packed,1,e->packed,f)==e->packed &&
+    int ok=packed && mapio_read(packed,1,e->packed,f)==e->packed &&
            uncompress((Bytef *)data,&bytes,packed,e->packed)==Z_OK && bytes==e->size;
     free(packed);
     Dictionary result={data,(const char *)(data+e->count),e->count};
@@ -86,7 +86,7 @@ static void select_names(const char *path)
     clear_tables();
     strcpy(current_path,path);
     if (!*path) return;
-    FILE *f=fopen(path,"rb");
+    MapStream *f=mapio_open(path);
     if (!f) return;
     char code[PACK_CODE],base[PACK_CODE];
     strcpy(code,language);
@@ -99,18 +99,18 @@ static void select_names(const char *path)
     char magic[4];
     uint32_t count;
     Entry selected[TABLES]={0};
-    if (fread(magic,1,4,f)==4 && !memcmp(magic,"NAM1",4) &&
-        fread(&count,4,1,f)==1 && count<=2048) {
+    if (mapio_read(magic,1,4,f)==4 && !memcmp(magic,"NAM1",4) &&
+        mapio_read(&count,4,1,f)==1 && count<=2048) {
         for (uint32_t i=0;i<count;++i) {
             Entry item;
-            if (fread(&item,sizeof(item),1,f)!=1) break;
+            if (mapio_read(&item,sizeof(item),1,f)!=1) break;
             if (!strncmp(item.code,code,16)) selected[EXACT]=item;
             else if (!strncmp(item.code,base,16)) selected[BASE]=item;
             else if (!strncmp(item.code,"*",16)) selected[GLYPHS]=item;
         }
         for (int i=0;i<TABLES;++i) load(f,&selected[i],&dictionaries[i]);
     }
-    fclose(f);
+    mapio_close(f);
 }
 
 static const char *lookup(int table,const char *key)

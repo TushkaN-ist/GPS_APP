@@ -28,7 +28,7 @@ static void wp_list(const Waypoint *points,int count,int end,int row,const Nav *
     fitted(x+14,58,NORMAL,MUTED,n->gps!=MANUAL ? tr(MY_POSITION) : label,280);
     text(408,58,SMALL,MUTED,"WGS 84");
     char names[MAP_PATH],localized[ADDRESS_SIZE*2];
-    const Map *active=n->detail ? n->detail : n->map;
+    const Map *active=nav_address_map(n);
     if (!map_path(active,"tiles.nam",names)) names[0]=0;
     int first=row>4 ? row-4 : 0;
     for (int i=first;i<count+2 && i<first+5;i++) {
@@ -119,14 +119,14 @@ static int wp_maps(Catalog *c,const char *current,Nav *n,Picker *picker,
         if (!read_pad(&pad) || standby_pending()) continue;
         unsigned pressed=pad.Buttons & ~*held;
         *held=pad.Buttons;
-        unsigned keys=repeating(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
+        unsigned keys=input_repeat(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
         if (pressed & PSP_CTRL_CIRCLE) return 0;
         if (c->count && (pressed & PSP_CTRL_CROSS) && !c->entries[c->selected].problem) return 1;
-        if (keys & (PSP_CTRL_UP|PSP_CTRL_DOWN|PSP_CTRL_LEFT|PSP_CTRL_RIGHT)) {
+        if (keys & (PAD_DIRECTIONS)) {
             if (keys & (PSP_CTRL_UP|PSP_CTRL_DOWN)) catalog_move(c,keys&PSP_CTRL_DOWN ? 1 : -1);
             else map_menu_page(c,keys&PSP_CTRL_RIGHT ? 1 : -1);
             scroll=dirty=1;
-        } else if (scroll && !(pad.Buttons&(PSP_CTRL_UP|PSP_CTRL_DOWN|PSP_CTRL_LEFT|PSP_CTRL_RIGHT))) {
+        } else if (scroll && !(pad.Buttons&(PAD_DIRECTIONS))) {
             scroll=0;
             dirty=1;
         }
@@ -140,13 +140,13 @@ static int wp_choose(Waypoint *point,int editing,Catalog *catalog,Nav *n,Picker 
 {
     enum { SOURCE, PIN, COORDS };
     int state=SOURCE,option=WP_MAP,dirty=1,done=0,retry=0;
-    char path[MAP_PATH],book[MAP_PATH];
+    char path[MAP_PATH];
     Map target={0};
     Picker search={0};
     Nav browse={.map=&target};
     CoordinatePanel digits;
     const char *message=NULL;
-    const Map *active=n->detail ? n->detail : n->map;
+    const Map *active=nav_address_map(n);
     if (editing) strcpy(path,point->path);
     else if (!map_path(active,"map.bin",path)) return -1;
     GeoPoint cursor=editing ? point->point : map_coordinates(n->map,n->center);
@@ -167,7 +167,7 @@ static int wp_choose(Waypoint *point,int editing,Catalog *catalog,Nav *n,Picker 
         if (!read_pad(&pad) || standby_pending()) continue;
         unsigned pressed=pad.Buttons & ~*held;
         *held=pad.Buttons;
-        unsigned keys=repeating(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
+        unsigned keys=input_repeat(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
         int dx=!!(keys&PSP_CTRL_RIGHT)-!!(keys&PSP_CTRL_LEFT);
         int dy=!!(keys&PSP_CTRL_DOWN)-!!(keys&PSP_CTRL_UP);
         if (keys) { dirty=1; message=NULL; }
@@ -212,8 +212,7 @@ static int wp_choose(Waypoint *point,int editing,Catalog *catalog,Nav *n,Picker 
                     retry=0;
                     state=PIN;
                     if (option!=WP_MAP) {
-                        if (!search.ids) search_init(&search,&target,
-                            map_path(&target,"addresses.bin",book)?book:NULL);
+                        if (!search.ids) search_init_map(&search,&target);
                         saved_begin(&search);
                         if (option==WP_SEARCH) {
                             search.list_first=0;
@@ -238,9 +237,7 @@ static int wp_choose(Waypoint *point,int editing,Catalog *catalog,Nav *n,Picker 
             done=1;
             break;
         } else if (search.stage!=PICK_OFF) {
-            unsigned k=search.stage==PICK_LOCATION ?
-                pressed & (PSP_CTRL_SELECT|PSP_CTRL_CIRCLE|PSP_CTRL_RTRIGGER) : keys;
-            if (search.stage!=PICK_PLACES) k &= ~PSP_CTRL_TRIANGLE;
+            unsigned k=target_picker_keys(search.stage,keys,pressed);
             if ((k&PSP_CTRL_SELECT) && search.stage==PICK_LOCATION) browse.center=search.location;
             picker_controls(&browse,&search,k,pressed & k,1);
             if (search.stage==PICK_OFF && !(k&PSP_CTRL_SELECT)) state=SOURCE;
@@ -249,7 +246,7 @@ static int wp_choose(Waypoint *point,int editing,Catalog *catalog,Nav *n,Picker 
             coordinate_begin(&digits,map_coordinates(&target,browse.center));
             state=COORDS;
         } else if (pressed&PSP_CTRL_SELECT) {
-            if (!search.ids) search_init(&search,&target,map_path(&target,"addresses.bin",book)?book:NULL);
+            if (!search.ids) search_init_map(&search,&target);
             saved_begin(&search);
         } else if (pan_zoom(&browse,pad,pressed)) dirty=1;
         if (search.stage==PICK_MISSING) {
@@ -289,7 +286,7 @@ static void edit_waypoints(Journey *j,Nav *n,Picker *picker,uint32_t *frame,unsi
         if (!read_pad(&pad) || standby_pending()) continue;
         unsigned pressed=pad.Buttons & ~*held;
         *held=pad.Buttons;
-        unsigned keys=repeating(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
+        unsigned keys=input_repeat(pad.Buttons,pressed,sceKernelGetSystemTimeLow());
         if (!keys) { sceDisplayWaitVblankStart(); continue; }
         dirty=1;
         message=NULL;
@@ -336,9 +333,5 @@ static void edit_waypoints(Journey *j,Nav *n,Picker *picker,uint32_t *frame,unsi
         }
     }
     catalog_free(&catalog);
-    if (!picker->ids) {
-        const Map *active=n->detail ? n->detail : n->map;
-        char path[MAP_PATH];
-        search_init(picker,active,map_path(active,"addresses.bin",path) ? path : NULL);
-    }
+    if (!picker->ids) search_init_map(picker,nav_address_map(n));
 }

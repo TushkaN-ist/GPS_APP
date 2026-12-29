@@ -17,10 +17,10 @@ try {
     New-Item -ItemType Directory -Force 'build/exporter_ui','Exporter/languages' | Out-Null
     $work=(Resolve-Path -LiteralPath 'build/exporter_ui').Path
     $options = @('/nologo','/noconfig','/nostdlib+','/optimize+','/deterministic+','/langversion:latest','/utf8output','/warnaserror+','/platform:x64','/win32manifest:src/exporter/app.manifest')
-    foreach ($assembly in 'mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','System.Web.Extensions') {
+    foreach ($assembly in 'mscorlib','System','System.Core','System.Windows.Forms','System.Drawing','System.Web.Extensions','System.Net.Http') {
         $options+="/reference:$fx/$assembly.dll"
     }
-    $sources=(Get-ChildItem 'src/exporter/*.cs' -Exclude 'Tests.cs','IconBuilder.cs').FullName
+    $sources=(Get-ChildItem 'src/exporter/*.cs' -Exclude '*Tests.cs','IconBuilder.cs').FullName
     # Compile a helper to generate the multi-resolution .ico from
     # the same vector artwork as the window header. No graphic tools required.
     dotnet $sdk @options /target:exe "/out:$work/IconBuilder.exe" src/exporter/Art.cs src/exporter/IconBuilder.cs
@@ -28,10 +28,11 @@ try {
     & "$work/IconBuilder.exe" "$work/MapExporter.ico"
     if ($LASTEXITCODE) {throw 'Could not generate the application icon'}
     $languages = '/resource:src/exporter/ru.ini,Exporter.ru.ini','/resource:src/exporter/en.ini,Exporter.en.ini'
-    dotnet $sdk @options @languages /target:winexe /main:Exporter.Program "/win32icon:$work/MapExporter.ico" "/out:$work/MapExporter.exe" @sources
+    dotnet $sdk @options @languages /resource:src/exporter/regions.tsv,Exporter.regions.tsv /target:winexe /main:Exporter.Program "/win32icon:$work/MapExporter.ico" "/out:$work/MapExporter.exe" @sources
     if ($LASTEXITCODE) {throw 'MapExporter.exe compilation failed'}
     if ($Test -or ($Pbf -and $Output)) {
-        dotnet $sdk @options /target:exe "/win32icon:$work/MapExporter.ico" "/reference:$work/MapExporter.exe" "/out:$work/UITests.exe" src/exporter/Tests.cs
+        $tests=(Get-ChildItem 'src/exporter/*Tests.cs').FullName
+        dotnet $sdk @options /target:exe "/win32icon:$work/MapExporter.ico" "/reference:$work/MapExporter.exe" "/out:$work/UITests.exe" @tests
         if ($LASTEXITCODE) {throw 'Test runner compilation failed'}
     }
     if ($Test) {

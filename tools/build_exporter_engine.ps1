@@ -25,7 +25,7 @@ try {
         if ($LASTEXITCODE) { throw 'pack_roads build failed' }
         & g++ -std=c++17 -O3 -static -s src/maps/native/road_options.cpp -lz -o "$native/road_options.exe"
         if ($LASTEXITCODE) { throw 'road_options build failed' }
-        & gcc -std=c11 -O3 -static -s -Isrc/psp/include src/maps/native/export_check.c src/psp/map/map.c src/psp/nav/route.c src/psp/nav/region_route.c src/psp/map/region_tiles.c src/psp/map/vector.c src/psp/ui/font.S src/psp/search/address.c -lz -lm -o "$native/export_check.exe"
+        & gcc -std=c11 -O3 -static -s -Isrc/psp/include src/maps/native/export_check.c src/psp/map/map.c src/psp/map/map_io.c src/psp/nav/route.c src/psp/nav/region_route.c src/psp/map/region_tiles.c src/psp/map/vector.c src/psp/ui/font.S src/psp/search/address.c -lz -lm -o "$native/export_check.exe"
         if ($LASTEXITCODE) { throw 'export_check build failed' }
         & gcc -Isrc/psp/include -std=c11 -O3 -fopenmp -c src/psp/map/vector.c -o "$work/vector.o"
         if ($LASTEXITCODE) { throw 'vector build failed' }

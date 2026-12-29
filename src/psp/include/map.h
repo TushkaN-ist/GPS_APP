@@ -2,7 +2,7 @@
 #define APP_MAP_H
 
 #include <stdint.h>
-#include <stdio.h>
+#include "map_io.h"
 
 enum { CAR = 1, FOOT = 2, BIKE = 4 };
 enum { ROUTE_SHORTEST=1, ROUTE_NO_TOLL=2, ROUTE_NO_DIRT=4, ROUTE_NO_FERRY=8,
@@ -22,6 +22,8 @@ typedef struct { uint32_t to; uint16_t dm; uint8_t modes, kind; } Edge;
 typedef struct { uint32_t in_edge, out_edge, modes; } Ban;
 typedef struct { int x, y; } Point;
 typedef struct { double lat, lon; } GeoPoint;
+typedef struct { Point center; unsigned radius, modes; } RoadClosure;
+typedef struct { unsigned kind; char line[48]; } LineClosure;
 
 typedef struct {
     uint32_t node_count, edge_count, ban_count;
@@ -31,7 +33,7 @@ typedef struct {
     double lat, lon, m_per_lon;
     char city[32];
     Point demo[2];
-    FILE *file;
+    MapStream *file;
     uint32_t palette[256], *offsets;
     uint8_t *access;
     int regional;
@@ -42,6 +44,9 @@ typedef struct {
     uint32_t season_bytes[6]; /* Summer car/foot/bike, then winter overrides. */
     void *tiles, *roads;
 } Map;
+
+int map_road_closures(const Map *m, unsigned mode, RoadClosure *out, unsigned cap);
+int map_line_closures(const Map *m, LineClosure *out, unsigned cap);
 
 static inline double map_lon_delta(double lon,double origin)
 {
@@ -76,9 +81,11 @@ void map_set_winter_mask(unsigned mask);
 int map_winter(unsigned mode);
 int map_probe(Map *map, const char *path);
 int map_preview(Map *map, const char *path);
+/* Same WLD1 files and projection, even for different local address books. */
+int map_same_atlas(const Map *a, const Map *b);
 int map_valid_name(const char *text, size_t size);
 int map_path(const Map *m, const char *name, char path[MAP_PATH]);
-FILE *map_file(const Map *m, const char *name);
+MapStream *map_file(const Map *m, const char *name);
 int map_open(Map *map, const char *path);
 void map_close(Map *map);
 /* Call release on ALL live maps and address books before opening anything

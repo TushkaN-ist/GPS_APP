@@ -90,7 +90,7 @@ internal sealed class AddressWriter : IDisposable
             $"{largest} max page bytes, PSP {usage} bytes");
         if (count is < 1 or > 200000 || usage > Budget || largest > 1024*1024 ||
             total > 10000000 || pages.BaseStream.Length > 512L*1024*1024)
-            throw new InvalidDataException("Адресный индекс превышает лимит памяти PSP (3,5 МиБ). Выберите меньший набор исходных данных.");
+            throw new MapCapacityException("Адресный индекс превышает лимит памяти PSP (3,5 МиБ). Выберите меньший набор исходных данных.");
 
         Addresses.Save(path, writer =>
         {

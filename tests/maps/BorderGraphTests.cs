@@ -16,7 +16,7 @@ internal static class BorderGraphTests
     // A -> B -> C is a shortcut. C -> A costs less and is a single
     // segment. Another vertex only reaches C, and a nearby island has no
     // connection to any other point. Both copies at x=8 must be rejected.
-    static void WriteProfile(string dir,int mode)
+    static void WriteProfile(string dir,int mode,bool inaccessible=false)
     {
         using var raw = new MemoryStream();
         using var writer = new BinaryWriter(raw);
@@ -51,7 +51,7 @@ internal static class BorderGraphTests
         for (int i = 0; i < Points.Length; i++)
         {
             writer.Write((ushort)(Points[i].X|0x8000));
-            writer.Write((ushort)(Points[i].Y|(i == 6 ? 0 : 0x8000)));
+            writer.Write((ushort)(Points[i].Y|(i == 6 || inaccessible ? 0 : 0x8000)));
             writer.Write(positions[i]);
         }
         for (int i = 0; i < Points.Length; i++)
@@ -238,12 +238,100 @@ internal static class BorderGraphTests
         Reject([10,11]);
     }
 
+    // Two overlapping parts share a primary road and a cycle-accessible
+    // side road. Compare the cached export to the independent CLI profiles.
+    static void CheckAutomaticGroup(string root)
+    {
+        var parts = new[] { (Id:"osm-west", Pbf:Path.Combine(root,"left.pbf")),
+                            (Id:"osm-east", Pbf:Path.Combine(root,"right.pbf")) };
+        void WritePart(string path,long offset)
+        {
+            OsmWay Road(int x,string kind,string bike)
+            {
+                var points=Enumerable.Range(-1,3).Select(i=>new OsmPoint(offset+x+i+10,
+                    Grid.Lat+i*.001,Grid.Lon+x/Grid.Scale)).ToArray();
+                return new(offset+x+100,points,new() { ["highway"]=kind,["bicycle"]=bike });
+            }
+            OsmWay[] ways=[Road(0,"primary","no"),Road(6,"residential","yes")];
+            var nodes=ways.SelectMany(w=>w.Nodes).Select(n=>new OsmNode(n.Id,n.Lat,n.Lon,new())).ToArray();
+            TestPbf.Write(path,nodes,ways);
+        }
+        foreach (var (id,pbf) in parts)
+        {
+            string dir=Path.Combine(root,"maps",id);
+            Descriptors.Write(dir,Grid,id,new int[4]);
+            WritePart(pbf,0);
+            foreach (int mode in new[]{1,2,4})
+            {
+                WriteProfile(dir,mode);
+                WriteOptions(dir,mode);
+                PatchOptions(dir,mode);
+            }
+        }
+        // Identical road bytes but a different, empty set of winter edits.
+        string west=Path.Combine(root,"maps",parts[0].Id);
+        string winter=Directory.CreateDirectory(Path.Combine(west,"winter")).FullName;
+        WriteProfile(winter,1);
+        WriteOptions(winter,1);
+        using (var meta=new BinaryWriter(File.Create(Path.Combine(west,"seasons.bin"))))
+        {
+            meta.Write("SEAS"u8);
+            foreach (int mode in new[]{1,2,4,1})
+                meta.Write((int)new FileInfo(Path.Combine(west,$"roads{mode}.bin")).Length);
+            meta.Write(0); meta.Write(0);
+        }
+        int last=0;
+        int modes=ExportBorders.Build(root,parts,(n,_)=>{ Check(n>=last && n<=100,"group progress"); last=n; });
+        Check(last==100 && modes==Profiles.All,"automatic modes");
+        string links=Path.Combine(root,"links"),cold=Path.Combine(root,"cold");
+        string[] files=Directory.GetFiles(links,"borders?.bin",SearchOption.AllDirectories);
+        Check(files.Length==48 && BitConverter.ToInt32(File.ReadAllBytes(Path.Combine(links,"borders1.bin")),12)==4,
+            "two exact crossings in 48 profiles");
+        string input=BorderNodes.Collect(parts,Directory.CreateDirectory(Path.Combine(root,"work")).FullName,(_,_)=>{});
+        BorderGraph.Run([root,input,cold,"--batch","2","All","1,2,4","0,1,2,3,4,5,6,7"]);
+        foreach(string file in files)
+        {
+            string relative=Path.GetRelativePath(links,file);
+            Check(File.ReadAllBytes(file).SequenceEqual(File.ReadAllBytes(Path.Combine(cold,relative))),
+                "reused matrix differs for "+relative);
+        }
+        Directory.Move(links,Path.Combine(root,"prior"));
+        WriteProfile(winter,1,true);
+        using (var meta=new BinaryWriter(File.OpenWrite(Path.Combine(west,"seasons.bin"))))
+        {
+            meta.BaseStream.Position=16;
+            meta.Write((int)new FileInfo(Path.Combine(winter,"roads1.bin")).Length);
+        }
+        Check(ExportBorders.Build(root,parts,(_,_)=>{})==(Profiles.All|8) &&
+            !File.Exists(Path.Combine(links,"winter","borders1.bin")),"no phantom winter crossing");
+        Directory.Move(links,Path.Combine(root,"seasonal"));
+        string island=Path.Combine(root,"maps","osm-island");
+        Descriptors.Write(island,Grid,"island",new int[4]);
+        foreach (int mode in new[]{1,2,4})
+        {
+            WriteProfile(island,mode);
+            WriteOptions(island,mode);
+        }
+        string third=Path.Combine(root,"island.pbf");
+        WritePart(third,2000);
+        bool warning=false;
+        modes=ExportBorders.Build(root,[..parts,("osm-island",third)],
+            (_,msg)=>warning|=msg.StartsWith("Не все части связаны"));
+        Check(modes==0 && warning && File.Exists(Path.Combine(links,"borders1.bin")),
+            "partial coverage must be reported and usable crossings retained");
+        Directory.Move(links,Path.Combine(root,"partial"));
+        WritePart(parts[1].Pbf,1000);
+        Check(ExportBorders.Build(root,parts,(_,_)=>{})==0 && !Directory.Exists(links),
+            "same coordinates without shared node IDs must not create links");
+    }
+
     public static void Run()
     {
         CheckFerryAccess();
         var temp = Directory.CreateTempSubdirectory("border-graph-");
         try
         {
+            CheckAutomaticGroup(Path.Combine(temp.FullName,"split"));
             foreach (string dir in new[] { Path.Combine(temp.FullName,"links","m5"),
                                          Path.Combine(temp.FullName,"maps","osm-trial") })
             {

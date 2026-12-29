@@ -13,5 +13,6 @@ int receiver_tick(Nav *nav, unsigned now, unsigned seconds);
 /* The platform wakes one persistent worker for each command. */
 int receiver_wake(void);
 void receiver_work(void);
+void receiver_shutdown(void);
 
 #endif

@@ -7,7 +7,7 @@ typedef struct {
     uint8_t data[4096];
 } OptionPage;
 struct OptionData {
-    FILE *file;
+    MapStream *file;
     uint32_t mode,count,*offsets,size,large_key,large_size;
     uint8_t packed[OPTION_PAGE+64],large[OPTION_PAGE];
     OptionPage cache[OPTION_CACHE];
@@ -18,7 +18,7 @@ static void options_close(Roads *db)
 {
     OptionData *d=db->options;
     if (!d) return;
-    if (d->file) fclose(d->file);
+    if (d->file) mapio_close(d->file);
     free(d->offsets);
     free(d);
     db->options=NULL;
@@ -38,16 +38,16 @@ static int options_open(const Map *m,unsigned mode)
     name[3]=(char)('0'+mode);
     uint32_t h[8];
     d->file=map_file(m,name);
-    if (!d->file || fread(h,sizeof(h),1,d->file)!=1 || memcmp(h,"OPT1",4) ||
+    if (!d->file || mapio_read(h,sizeof(h),1,d->file)!=1 || memcmp(h,"OPT1",4) ||
         h[1]!=1 || h[2]!=mode || h[3]!=base->bytes || h[4]!=profile->packed_size ||
         h[5]!=base->vertex_begin || h[6]>INT32_MAX ||
         h[7]!=(base->bytes-base->vertex_begin+4095)/4096 ||
-        fseek(d->file,0,SEEK_END) || ftell(d->file)!=(long)h[6] || fseek(d->file,32,SEEK_SET))
+        mapio_seek(d->file,0,SEEK_END) || mapio_tell(d->file)!=(long)h[6] || mapio_seek(d->file,32,SEEK_SET))
         goto fail;
     d->count=h[7];
     d->size=h[6];
     d->offsets=malloc((d->count+1)*4);
-    if (!d->offsets || fread(d->offsets,4,d->count+1,d->file)!=d->count+1 ||
+    if (!d->offsets || mapio_read(d->offsets,4,d->count+1,d->file)!=d->count+1 ||
         d->offsets[0]!=32+4*(d->count+1) || d->offsets[d->count]!=d->size) goto fail;
     for (unsigned i=0;i<d->count;i++)
         if (d->offsets[i+1]<d->offsets[i] || d->offsets[i+1]-d->offsets[i]>sizeof(d->packed)) goto fail;
@@ -87,7 +87,7 @@ static int option_edits(OptionData *d,uint32_t rel,int reverse,
     } else if (c->key!=block+1) {
         d->large_key=0;
         bytes=OPTION_PAGE;
-        if (fseek(d->file,start,SEEK_SET) || fread(d->packed,1,n,d->file)!=n ||
+        if (mapio_seek(d->file,start,SEEK_SET) || mapio_read(d->packed,1,n,d->file)!=n ||
             uncompress(d->large,&bytes,d->packed,n)!=Z_OK || !bytes) return 0;
         if (bytes<=sizeof(c->data)) {
             memcpy(c->data,d->large,bytes);

@@ -44,6 +44,11 @@ sealed partial class Feed
     {
         var stops = baseLines.Where(l => l.Service.Kind == 2).SelectMany(l => l.Calls)
             .Select(c => c.Stop).Distinct().ToDictionary(OsmStation);
+        // TRN1 numbers are assigned per export. Identify the second Bolshevo
+        // platform by its branch instead of carrying an M5 station index.
+        var fryazinoPlatforms = baseLines.Where(l => l.Service.Kind == 2 &&
+                l.Calls.Any(c => c.Stop.Name == "Фрязино-Пассажирская"))
+            .SelectMany(l => l.Calls).Select(c => c.Stop).Where(p => p.Name == "Болшево").Distinct().ToArray();
         var cycle = baseLines.Where(l => l.Service.Kind == 2 && (l.Flags & 1) != 0 &&
                         l.Service.Label is "D1" or "D2" or "D3" or "D4")
             .Select(l => (Id: l.Service.Label[1] - '0',
@@ -79,9 +84,14 @@ sealed partial class Feed
                 tagged[key.Item1] = special;
                 // Bol'shevo has different platforms half a kilometre apart.
                 var at = platform;
-                if (f[0]=="bolshevo" && key.Item1.Contains("fryazino-pass") &&
-                    stops.TryGetValue(199, out var branch) && branch.Name==p.Name)
-                    at = new Platform(199, branch);
+                if (f[0]=="bolshevo" && key.Item1.Contains("fryazino-pass"))
+                {
+                    if (fryazinoPlatforms.Length != 1 || fryazinoPlatforms[0].Name != p.Name ||
+                        Distance(fryazinoPlatforms[0], p) is < 200 or > 1000)
+                        throw new InvalidDataException("Missing or ambiguous Bolshevo branch platform");
+                    var branch = fryazinoPlatforms[0];
+                    at = new Platform(checked((ushort)OsmStation(branch)), branch);
+                }
                 if (!rows.TryGetValue(key, out var calls)) rows.Add(key, calls = []);
                 calls.Add(new(at, a, b));
                 loaded.Add(at.Id);

@@ -324,6 +324,29 @@ internal sealed class Split
         if (active == 0) throw new InvalidDataException("Нет фрагментов, подходящих для экспорта. См. report.tsv.");
     }
 
+    // Called with a private snapshot in the export worker. Keep the report and
+    // actual file names together rather than reconstructing part names from centres.
+    internal static string[] ForExport(string source, string destination, double limit, bool reduce = false)
+    {
+        var job = new Split();
+        job.Read(source);
+        // A long administrative boundary can keep the file extent unchanged
+        // across cuts. For a memory limit retry, shrink the road extent itself.
+        if (reduce && job.roads.Count != 0)
+        {
+            var box = job.roads.Aggregate(Box.Empty, (b,x) => b.Add(x));
+            limit = Math.Min(limit, Math.Max(box.X,box.Y)*.55);
+        }
+        job.Plan([], limit, Math.Min(20, limit * .05));
+        job.Relations();
+        if (job.parts.Any(p => !p.Ready))
+            throw new InvalidDataException("Не во всех частях карты есть дороги для трёх режимов. Выберите другой набор регионов.");
+        job.Write(source, destination, false);
+        if (File.Exists(Path.Combine(destination, "excluded-roads.tsv")))
+            Console.WriteLine("WARNING В исходном файле есть неполные дороги или дороги вне проекции.");
+        return job.parts.Select(p => Path.Combine(destination, p.Name)).ToArray();
+    }
+
     public static void Run(string[] args)
     {
         const string help = "split INPUT.osm.pbf OUTPUT_FOLDER [--plan] [--max-km 1560] [--overlap-km 20] [--box W S E N ...]";

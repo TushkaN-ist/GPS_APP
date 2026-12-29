@@ -30,7 +30,7 @@ try {
         }
         New-Item -ItemType HardLink -Path "$dir/tags.raw" -Target (Get-Item -LiteralPath $Tags).FullName | Out-Null
         $env:PATH="$Toolchain/bin;$oldPath"
-        $sources='src/psp/map/map.c','src/psp/nav/route.c','src/psp/nav/region_route.c',
+        $sources='src/psp/map/map.c','src/psp/map/map_io.c','src/psp/nav/route.c','src/psp/nav/region_route.c',
                  'src/psp/map/region_tiles.c','src/psp/map/vector.c','src/psp/ui/font.S',
                  'src/psp/app/lang.c'
         & gcc -std=c11 -O2 -Wall -Wextra -Werror -Isrc/psp/include tests/test_road_options.c @sources -lz -lm -o "$work/routes.exe"

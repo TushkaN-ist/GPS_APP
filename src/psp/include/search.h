@@ -33,6 +33,7 @@ typedef struct {
 } Picker;
 
 void search_init(Picker *s, const Map *m, const char *path);
+void search_init_map(Picker *s, const Map *map);
 void search_free(Picker *s);
 void search_language(Picker *s);
 const char *search_label(const Picker *s,const char *label);

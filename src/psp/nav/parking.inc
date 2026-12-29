@@ -17,30 +17,30 @@ static int parking_record_valid(const Map *m,const ParkingRecord *p)
            p->point.y>=-map_half_h(m) && p->point.y<map_half_h(m);
 }
 
-static int parking_scan(const Map *m,Point goal,unsigned filter,FILE *f,ParkingList *out)
+static int parking_scan(const Map *m,Point goal,unsigned filter,MapStream *f,ParkingList *out)
 {
     ParkingHeader h;
-    if (fread(&h,sizeof(h),1,f)!=1 || memcmp(h.magic,"PRK1",4) ||
+    if (mapio_read(&h,sizeof(h),1,f)!=1 || memcmp(h.magic,"PRK1",4) ||
         h.lat!=m->lat || h.lon!=m->lon || h.scale!=m->m_per_lon ||
         h.count>(INT32_MAX-sizeof(h))/sizeof(ParkingRecord) ||
-        fseek(f,0,SEEK_END) || ftell(f)!=(long)(sizeof(h)+h.count*sizeof(ParkingRecord)))
+        mapio_seek(f,0,SEEK_END) || mapio_tell(f)!=(long)(sizeof(h)+h.count*sizeof(ParkingRecord)))
         return 0;
     unsigned lo=0,hi=h.count;
     while (lo<hi) {
         unsigned mid=lo+(hi-lo)/2;
         ParkingRecord p;
-        if (fseek(f,sizeof(h)+mid*sizeof(p),SEEK_SET) ||
-            fread(&p,sizeof(p),1,f)!=1 || !parking_record_valid(m,&p)) return 0;
+        if (mapio_seek(f,sizeof(h)+mid*sizeof(p),SEEK_SET) ||
+            mapio_read(&p,sizeof(p),1,f)!=1 || !parking_record_valid(m,&p)) return 0;
         if (p.point.y<goal.y-WALK_ACCESS_METRES) lo=mid+1;
         else hi=mid;
     }
-    if (fseek(f,sizeof(h)+lo*sizeof(ParkingRecord),SEEK_SET)) return 0;
+    if (mapio_seek(f,sizeof(h)+lo*sizeof(ParkingRecord),SEEK_SET)) return 0;
     int previous=goal.y-WALK_ACCESS_METRES,previous_x=INT32_MIN;
     while (lo<h.count) {
         ParkingRecord block[64];
         unsigned count=h.count-lo;
         if (count>64) count=64;
-        if (fread(block,sizeof(*block),count,f)!=count) return 0;
+        if (mapio_read(block,sizeof(*block),count,f)!=count) return 0;
         for (unsigned i=0;i<count;++i) {
             const ParkingRecord *p=block+i;
             if (!parking_record_valid(m,p) || p->point.y<previous ||
@@ -70,10 +70,10 @@ int parking_near(const Map *m,Point goal,unsigned filter,ParkingList *out)
 {
     out->count=out->at=out->tries=0;
     if (!filter || filter>PARK_PAID) return PARK_NONE;
-    FILE *f=map_file(m,"parking.bin");
+    MapStream *f=map_file(m,"parking.bin");
     if (!f) return PARK_MISSING;
     int ok=parking_scan(m,goal,filter,f,out);
-    if (fclose(f) || !ok) {
+    if (mapio_close(f) || !ok) {
         out->count=0;
         return PARK_MISSING;
     }

@@ -4,6 +4,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <zlib.h>
 #ifdef __psp__
 #include <psptypes.h>
@@ -131,9 +132,9 @@ int map_has_options(const Map *m,unsigned mode)
     if (!m->regional) return !(map_options(mode)&(ROUTE_NO_TOLL|ROUTE_NO_DIRT));
     char name[]="opt1.bin";
     name[3]=(char)('0'+mode);
-    FILE *f=map_file(m,name);
+    MapStream *f=map_file(m,name);
     if (!f) return 0;
-    fclose(f);
+    mapio_close(f);
     return 1;
 }
 
@@ -244,13 +245,13 @@ static int read_tiles_index(Map *m)
 {
     int count = level_start(MAX_ZOOM + 1);
     m->offsets = malloc((count + 1) * sizeof(*m->offsets));
-    if (!m->offsets || fread(m->palette, sizeof(m->palette), 1, m->file) != 1 ||
-        fread(m->offsets, sizeof(*m->offsets), count + 1, m->file) != (size_t)count + 1)
+    if (!m->offsets || mapio_read(m->palette, sizeof(m->palette), 1, m->file) != 1 ||
+        mapio_read(m->offsets, sizeof(*m->offsets), count + 1, m->file) != (size_t)count + 1)
         return 0;
-    long first = ftell(m->file);
-    if (first < 0 || m->offsets[0] != (unsigned long)first || fseek(m->file, 0, SEEK_END))
+    long first = mapio_tell(m->file);
+    if (first < 0 || m->offsets[0] != (unsigned long)first || mapio_seek(m->file, 0, SEEK_END))
         return 0;
-    long end = ftell(m->file);
+    long end = mapio_tell(m->file);
     if (end < 0 || m->offsets[count] != (unsigned long)end) return 0;
 
     uLong limit = compressBound(TILE_BYTES);
@@ -266,7 +267,7 @@ void map_close(Map *m)
     if (!m) return;
     region_close_roads(m);
     region_tiles_close(m);
-    if (m->file) fclose(m->file);
+    if (m->file) mapio_close(m->file);
     free(m->nodes);
     free(m->edges);
     free(m->bans);
@@ -285,9 +286,16 @@ int map_path(const Map *m, const char *name, char path[MAP_PATH])
     return len >= 0 && len < MAP_PATH;
 }
 
-FILE *map_file(const Map *m, const char *name)
+MapStream *map_file(const Map *m, const char *name)
 {
     char path[MAP_PATH];
+    /* Update all timetable sections together. SCH1 and RLT1 additionally
+       check the map and transit CRCs before using any service. */
+    if ((!strcmp(name,"schedule.bin") || !strcmp(name,"scheduled.bin") || !strcmp(name,"railtime.bin")) &&
+        mapio_sibling(m->directory,".gpsdata/",name,path,sizeof(path))) {
+        MapStream *file=mapio_open(path);
+        if (file) return file;
+    }
     uint32_t expected=0;
     char winter[]="winter/roads1.bin";
     char alt[]="winter/opt1.bin";
@@ -306,9 +314,9 @@ FILE *map_file(const Map *m, const char *name)
             expected=m->season_bytes[3+i];
         }
     }
-    FILE *f=map_path(m,name,path) ? fopen(path,"rb") : NULL;
-    if (f && expected && (fseek(f,0,SEEK_END) || ftell(f)!=(long)expected || fseek(f,0,SEEK_SET))) {
-        fclose(f);
+    MapStream *f=map_path(m,name,path) ? mapio_open(path) : NULL;
+    if (f && expected && (mapio_seek(f,0,SEEK_END) || mapio_tell(f)!=(long)expected || mapio_seek(f,0,SEEK_SET))) {
+        mapio_close(f);
         return NULL;
     }
     return f;
@@ -319,12 +327,12 @@ FILE *map_file(const Map *m, const char *name)
    copy must never select the summer file instead. */
 static int seasons(Map *m)
 {
-    FILE *f=map_file(m,"seasons.bin");
+    MapStream *f=map_file(m,"seasons.bin");
     if (!f) return 1;
     char magic[4];
-    int ok=fread(magic,1,4,f)==4 && !memcmp(magic,"SEAS",4) &&
-           fread(m->season_bytes,4,6,f)==6 && fgetc(f)==EOF && !ferror(f);
-    fclose(f);
+    int ok=mapio_read(magic,1,4,f)==4 && !memcmp(magic,"SEAS",4) &&
+           mapio_read(m->season_bytes,4,6,f)==6 && mapio_getc(f)==EOF && !mapio_error(f);
+    mapio_close(f);
     for (unsigned i=0;i<6 && ok;i++) {
         uint32_t bytes=m->season_bytes[i];
         if ((i<3 || bytes) && (bytes<32 || bytes>INT32_MAX)) ok=0;
@@ -345,49 +353,56 @@ static int load_map(Map *m, const char *path, int how)
     size_t dir = strlen(path);
     while (dir && path[dir-1]!='/' && path[dir-1]!='\\') --dir;
     memcpy(m->directory,path,dir);
-    if (!(m->file = fopen(path,"rb"))) return 0;
+    if (!(m->file = mapio_open(path))) return 0;
     char magic[4];
-    if (fread(magic,1,4,m->file)!=4 || fseek(m->file,0,SEEK_SET)) goto fail;
+    if (mapio_read(magic,1,4,m->file)!=4 || mapio_seek(m->file,0,SEEK_SET)) goto fail;
     if (how != HEADER_ONLY) m->generation = ++generation;
     int wide=!memcmp(magic,"WLD1",4);
     if (wide || !memcmp(magic,"MSK1",4)) {
         RegionHeader r;
-        if (fread(&r,sizeof(r),1,m->file)!=1 || r.version!=1 ||
+        if (mapio_read(&r,sizeof(r),1,m->file)!=1 || r.version!=1 ||
             !valid_coordinates(r.lat,r.lon) || !(r.m_per_lon>0 && r.m_per_lon<=111320) ||
             !map_valid_name(r.city,sizeof(r.city))) goto fail;
         m->regional = wide ? 2 : 1;
         if (wide) {
-            if (fread(m->shared,1,sizeof(m->shared),m->file)!=sizeof(m->shared) ||
+            if (mapio_read(m->shared,1,sizeof(m->shared),m->file)!=sizeof(m->shared) ||
                 !memchr(m->shared,0,sizeof(m->shared)) ||
                 m->shared[strspn(m->shared,"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-")]) goto fail;
             if (*m->shared) {
                 char owner[64];
                 snprintf(owner,sizeof(owner),"links/%s/map.bin",m->shared);
-                FILE *file=fopen(owner,"rb");
+                MapStream *file=mapio_open(owner);
                 RegionHeader h;
                 if (!file) goto fail;
-                int ok=fread(&h,sizeof(h),1,file)==1 && !memcmp(h.magic,"WLD1",4) &&
+                int ok=mapio_read(&h,sizeof(h),1,file)==1 && !memcmp(h.magic,"WLD1",4) &&
                     h.version==r.version && h.lat==r.lat && h.lon==r.lon && h.m_per_lon==r.m_per_lon;
-                fclose(file);
+                mapio_close(file);
                 if (!ok) goto fail;
             }
         }
         for (int i=0;i<2;++i)
             if (r.demo[i].x < -map_half_w(m) || r.demo[i].x >= map_half_w(m) ||
                 r.demo[i].y < -map_half_h(m) || r.demo[i].y >= map_half_h(m)) goto fail;
-        fclose(m->file);
-        m->file = NULL;
+        /* Pin a packed directory until the tiles take a reference, so
+           checking seasons and opening the map do not rescan all volumes. */
+        if (!mapio_packed(m->file)) {
+            mapio_close(m->file);
+            m->file = NULL;
+        }
         m->lat = r.lat;
         m->lon = r.lon;
         m->m_per_lon = r.m_per_lon;
         memcpy(m->city,r.city,sizeof(m->city));
         memcpy(m->demo,r.demo,sizeof(m->demo));
         if (wide && !seasons(m)) goto fail;
-        if (how == HEADER_ONLY) return 1;
-        if (!region_tiles_open(m) || (how == FULL && !region_open_roads(m))) goto fail;
+        if (how != HEADER_ONLY && (!region_tiles_open(m) || (how == FULL && !region_open_roads(m)))) goto fail;
+        if (m->file) {
+            mapio_close(m->file);
+            m->file = NULL;
+        }
         return 1;
     }
-    if (fread(&h, sizeof(h), 1, m->file) != 1 || !valid_header(&h)) goto fail;
+    if (mapio_read(&h, sizeof(h), 1, m->file) != 1 || !valid_header(&h)) goto fail;
     m->node_count = h.nodes;
     m->edge_count = h.edges;
     m->ban_count = h.bans;
@@ -398,22 +413,22 @@ static int load_map(Map *m, const char *path, int how)
     memcpy(m->demo, h.demo, sizeof(h.demo));
 
     if (how == HEADER_ONLY) {
-        fclose(m->file);
+        mapio_close(m->file);
         m->file = NULL;
         return 1;
     }
     if (how == PREVIEW) {
         long graph = (h.nodes+1)*sizeof(Node) + h.edges*sizeof(Edge) + h.bans*sizeof(Ban);
-        if (fseek(m->file,graph,SEEK_CUR) || !read_tiles_index(m)) goto fail;
+        if (mapio_seek(m->file,graph,SEEK_CUR) || !read_tiles_index(m)) goto fail;
         return 1;
     }
     m->nodes = malloc((h.nodes + 1) * sizeof(Node));
     m->edges = malloc(h.edges * sizeof(Edge));
     if (h.bans) m->bans = malloc(h.bans * sizeof(Ban));
     if (!m->nodes || !m->edges || (h.bans && !m->bans) ||
-        fread(m->nodes, sizeof(Node), h.nodes + 1, m->file) != h.nodes + 1 ||
-        fread(m->edges, sizeof(Edge), h.edges, m->file) != h.edges ||
-        (h.bans && fread(m->bans, sizeof(Ban), h.bans, m->file) != h.bans) ||
+        mapio_read(m->nodes, sizeof(Node), h.nodes + 1, m->file) != h.nodes + 1 ||
+        mapio_read(m->edges, sizeof(Edge), h.edges, m->file) != h.edges ||
+        (h.bans && mapio_read(m->bans, sizeof(Ban), h.bans, m->file) != h.bans) ||
         !index_graph(m) || !read_tiles_index(m))
         goto fail;
     return 1;
@@ -426,12 +441,22 @@ int map_open(Map *m, const char *path) { return load_map(m,path,FULL); }
 int map_probe(Map *m, const char *path) { return load_map(m,path,HEADER_ONLY); }
 int map_preview(Map *m, const char *path) { return load_map(m,path,PREVIEW); }
 
+int map_same_atlas(const Map *a,const Map *b)
+{
+    char first[MAP_PATH],second[MAP_PATH];
+    return a && b && a->regional==2 && b->regional==2 &&
+           a->lat==b->lat && a->lon==b->lon && a->m_per_lon==b->m_per_lon &&
+           !memcmp(a->season_bytes,b->season_bytes,sizeof(a->season_bytes)) &&
+           map_path(a,"tiles.bin",first) && map_path(b,"tiles.bin",second) &&
+           !strcasecmp(first,second);
+}
+
 void map_release_files(Map *m)
 {
     if (!m) return;
     region_tiles_release(m);
     region_release_roads(m);
-    if (m->file) fclose(m->file);
+    if (m->file) mapio_close(m->file);
     m->file=NULL;
 }
 
@@ -444,11 +469,11 @@ int map_reopen(Map *m)
     if (!m->regional) {
         Header h;
         m->file=map_file(m,"map.bin");
-        if (m->file && fread(&h,sizeof(h),1,m->file)==1 && !memcmp(h.magic,"GPS1",4) &&
+        if (m->file && mapio_read(&h,sizeof(h),1,m->file)==1 && !memcmp(h.magic,"GPS1",4) &&
             h.nodes==m->node_count && h.edges==m->edge_count && h.bans==m->ban_count &&
             h.lat==m->lat && h.lon==m->lon && h.m_per_lon==m->m_per_lon &&
             !memcmp(h.city,m->city,sizeof(h.city)) && !memcmp(h.demo,m->demo,sizeof(h.demo)) &&
-            !fseek(m->file,0,SEEK_END) && ftell(m->file)==(long)m->offsets[level_start(MAX_ZOOM+1)])
+            !mapio_seek(m->file,0,SEEK_END) && mapio_tell(m->file)==(long)m->offsets[level_start(MAX_ZOOM+1)])
             return 1;
     } else {
         char path[MAP_PATH];
@@ -504,11 +529,11 @@ int map_tile(Map *m, int level, int x, int y, uint8_t *pixels)
         return 0;
     int i = level_start(level) + y * tile_count(HALF_W, level) + x;
     uint32_t start = m->offsets[i], size = m->offsets[i + 1] - start;
-    if (fseek(m->file, (long)start, SEEK_SET)) return 0;
+    if (mapio_seek(m->file, (long)start, SEEK_SET)) return 0;
     uint8_t *data = malloc(size);
     if (!data) return 0;
     uLong packed = size, raw = TILE_BYTES;
-    int ok = fread(data, 1, size, m->file) == size &&
+    int ok = mapio_read(data, 1, size, m->file) == size &&
              uncompress2(pixels, &raw, data, &packed) == Z_OK &&
              raw == TILE_BYTES && packed == size;
     free(data);

@@ -13,27 +13,48 @@ namespace Exporter
     internal sealed class Positions : Canvas
     {
         private readonly Settings settings;
+        internal readonly RadioButton Package, Folders;
+        internal readonly Field Volume;
         private readonly CheckBox center, demo;
         private readonly Field[] coords = new Field[6];
         private string error = "";
+        private bool volumeError;
 
-        public Positions(Settings value) : base(572, 482, T("COORD_TITLE"))
+        public Positions(Settings value) : base(572, 646, T("COORD_TITLE"))
         {
             settings = value;
-            center = Toggle(T("SET_CENTER"), 97, value.Center != null);
-            Pair(0, T("CENTER"), 139, value.Center, 0);
-            demo = Toggle(T("SET_DEMO"), 201, value.Demo != null);
-            Pair(2, T("START"), 243, value.Demo, 0);
-            Pair(4, T("FINISH"), 295, value.Demo, 2);
+            Package = FormatOption(T("FORMAT_PACKAGE"), 29, 206, value.Container);
+            Folders = FormatOption(T("FORMAT_FOLDERS"), 243, 301, !value.Container);
+            Volume = new Field(this, 404, 101, 90, T("VOLUME_LIMIT") + " · " + T("UNIT_MIB"), "1–2047");
+            Volume.Text = value.VolumeMiB.ToString(CultureInfo.InvariantCulture);
+            Volume.TextChanged += (_, e) => { volumeError = false; Invalidate(); };
+            center = Toggle(T("SET_CENTER"), 261, value.Center != null);
+            Pair(0, T("CENTER"), 303, value.Center, 0);
+            demo = Toggle(T("SET_DEMO"), 365, value.Demo != null);
+            Pair(2, T("START"), 407, value.Demo, 0);
+            Pair(4, T("FINISH"), 459, value.Demo, 2);
+            Package.CheckedChanged += (_, e) => UpdateState();
             center.CheckedChanged += (_, e) => UpdateState();
             demo.CheckedChanged += (_, e) => UpdateState();
-            AcceptButton = new ActionButton(this, 390, 413, 154, 44, T("APPLY"), Symbol.Check, Tone.Primary, Apply);
-            CancelButton = new ActionButton(this, 266, 413, 112, 44, T("CANCEL"), Symbol.None, Tone.Line, Close);
+            AcceptButton = new ActionButton(this, 390, 577, 154, 44, T("APPLY"), Symbol.Check, Tone.Primary, Apply);
+            CancelButton = new ActionButton(this, 266, 577, 112, 44, T("CANCEL"), Symbol.None, Tone.Line, Close);
             UpdateState();
+        }
+        private RadioButton FormatOption(string label, int x, int w, bool active)
+        {
+            var option = new RadioButton
+            {
+                Text = label, Bounds = R(x, 58, w, 32), Checked = active,
+                Font = Art.Font(15, true), ForeColor = Ink, Cursor = Cursors.Hand
+            };
+            Controls.Add(option);
+            return option;
         }
         private void UpdateState()
         {
             error = "";
+            volumeError = false;
+            Volume.Enabled = Package.Checked;
             for (int i = 0; i < coords.Length; i++) coords[i].Enabled = i < 2 ? center.Checked : demo.Checked;
             Invalidate();
         }
@@ -63,8 +84,15 @@ namespace Exporter
                 coords[i + n] = f;
             }
         }
-        private void Apply()
+        internal void Apply()
         {
+            int limit = settings.VolumeMiB;
+            if (Package.Checked && (!int.TryParse(Volume.Text.Trim(), NumberStyles.None,
+                CultureInfo.InvariantCulture, out limit) || !Settings.ValidVolume(limit)))
+            {
+                volumeError = true;
+                Volume.Focus(); Volume.SelectAll(); Invalidate(); return;
+            }
             var values = new double[6];
             for (int i = 0; i < 6; i++)
             {
@@ -77,6 +105,8 @@ namespace Exporter
                 error = T("SAME_POINTS");
                 Invalidate(); return;
             }
+            settings.Container = Package.Checked;
+            settings.VolumeMiB = limit;
             settings.Center = center.Checked ? values.Take(2).ToArray() : null;
             settings.Demo = demo.Checked ? values.Skip(2).ToArray() : null;
             DialogResult = DialogResult.OK;
@@ -84,16 +114,23 @@ namespace Exporter
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            Art.Text(g, T("POSITIONS"), 28, 16, 518, 36, Ink, 22, true);
-            Art.Text(g, T("COORD_TEXT"), 28, 52, 518, 28, Muted, 15);
-            Rule(g, 28, 88, 516);
+            Art.Text(g, T("FORMAT_TITLE"), 28, 16, 518, 36, Ink, 22, true);
+            var color = Package.Checked ? Ink : Quiet;
+            Art.Text(g, T("VOLUME_LIMIT"), 28, 101, 366, 40, color, 15);
+            Volume.Frame(g);
+            Art.Text(g, T("UNIT_MIB"), 504, 101, 42, 40, color, 15);
+            Art.Text(g, volumeError ? T("E_VOLUME") : T(Package.Checked ? "FORMAT_HINT" : "FOLDERS_HINT"),
+                28, 147, 518, 24, volumeError ? Red : Muted);
+            Rule(g, 28, 182, 516);
+            Art.Text(g, T("POSITIONS"), 28, 193, 518, 36, Ink, 20, true);
+            Art.Text(g, T("COORD_TEXT"), 28, 229, 518, 24, Muted, 14);
             foreach (var field in coords) field.Frame(g);
-            Art.Text(g, T("CENTER"), 28, 139, 92, 40, Ink, 15);
-            Art.Text(g, T("START"), 28, 243, 92, 40, Ink, 15);
-            Art.Text(g, T("FINISH"), 28, 295, 92, 40, Ink, 15);
-            Art.Text(g, error.Length > 0 ? error : T("COORD_EXAMPLE"), 28, 346, 518, 23, error.Length > 0 ? Red : Muted);
-            if (error.Length == 0) Art.Text(g, T("COORD_ROAD"), 28, 366, 518, 23, Muted);
-            Rule(g, 28, 395, 516);
+            Art.Text(g, T("CENTER"), 28, 303, 92, 40, Ink, 15);
+            Art.Text(g, T("START"), 28, 407, 92, 40, Ink, 15);
+            Art.Text(g, T("FINISH"), 28, 459, 92, 40, Ink, 15);
+            Art.Text(g, error.Length > 0 ? error : T("COORD_EXAMPLE"), 28, 510, 518, 23, error.Length > 0 ? Red : Muted);
+            if (error.Length == 0) Art.Text(g, T("COORD_ROAD"), 28, 530, 518, 23, Muted);
+            Rule(g, 28, 559, 516);
         }
     }
 

@@ -41,6 +41,7 @@ static int next_link(DIR *dir, const Nav *n, const Map *target, Point goal,
 
 int journey_available(const Nav *n, const Map *target)
 {
+    if (map_same_atlas(n->map,target)) return 1;
     char source[32],goal[32];
     if (border_area(n->map,source) && border_area(target,goal) && strcmp(source,goal))
         return border_available(source,goal,nav_selected_mode(n));
@@ -75,12 +76,12 @@ void journey_close(Journey *j)
    even-odd test, which also handles islands and holes in a regional border. */
 static int load_area(CityArea *area, const Map *m)
 {
-    FILE *f=map_file(m,"area.bin");
+    MapStream *f=map_file(m,"area.bin");
     if (!f) return 0;
     int32_t *data=NULL;
     long bytes;
-    if (fseek(f,0,SEEK_END) || (bytes=ftell(f))<36 || bytes>256*1024 || bytes%4 ||
-        fseek(f,0,SEEK_SET) || !(data=malloc(bytes)) || fread(data,1,bytes,f)!=(size_t)bytes ||
+    if (mapio_seek(f,0,SEEK_END) || (bytes=mapio_tell(f))<36 || bytes>256*1024 || bytes%4 ||
+        mapio_seek(f,0,SEEK_SET) || !(data=malloc(bytes)) || mapio_read(data,1,bytes,f)!=(size_t)bytes ||
         memcmp(data,"POL1",4) || data[1]<=0 || data[1]>2048) goto fail;
     const int32_t *q=data+2,*end=data+bytes/4;
     area->left=area->top=WIDE_HALF;
@@ -100,11 +101,11 @@ static int load_area(CityArea *area, const Map *m)
     }
     if (q!=end) goto fail;
     area->polygon=data;
-    fclose(f);
+    mapio_close(f);
     return 1;
 fail:
     free(data);
-    fclose(f);
+    mapio_close(f);
     return 0;
 }
 
@@ -174,13 +175,6 @@ static const char *error_message(int status)
     case BORDER_MEMORY: return tr(NO_MEMORY);
     default: return tr(NO_BORDER_PATH);
     }
-}
-
-static void open_book(Nav *n,Picker *picker)
-{
-    const Map *active=n->detail ? n->detail : n->map;
-    char path[MAP_PATH];
-    search_init(picker,active,map_path(active,"addresses.bin",path) ? path : NULL);
 }
 
 /* On entering the shared atlas, only its small polygon index is needed.
@@ -384,7 +378,7 @@ static int next_stage(Journey *j,Nav *n,Picker *picker)
     int status=border_route(&next,b,t->mode,&route);
     if (status) {
         map_close(&next);
-        open_book(n,picker);
+        search_init_map(picker,nav_address_map(n));
         return status;
     }
     Point center,anchor;
@@ -409,7 +403,7 @@ static int next_stage(Journey *j,Nav *n,Picker *picker)
     if (!n->playing && !n->gps_locked) nav_overview(n);
     else n->center=n->follow || !visible ? n->position : center;
     if (!strcmp(b->area,"m5")) enter_shared(j,n->map);
-    else open_book(n,picker);
+    else search_init_map(picker,nav_address_map(n));
     return BORDER_OK;
 }
 
@@ -569,6 +563,8 @@ void journey_sync(Journey *j, Nav *n, Picker *picker)
 const char *journey_plan(Journey *j, Nav *n, Picker *picker, const Catalog *catalog,
                          const Map *target, Point goal, const char *label,const unsigned *gps_now)
 {
+    if (map_same_atlas(n->map,target))
+        return plan_local(j,n,catalog,goal,label,gps_now,0);
     char source[32],dest[32];
     if (border_area(n->map,source) && border_area(target,dest) && strcmp(source,dest))
         return plan_across(j,n,catalog,dest,goal,label,gps_now,0);

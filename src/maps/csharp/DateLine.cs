@@ -64,9 +64,14 @@ internal static class DateLine
             .Where(fields => fields.Length == 2 && fields[0] is West or East)
             .ToLookup(fields => fields[0], fields => fields[1]);
         if (paths[West].Count() != 1 || paths[East].Count() != 1) return;
-        var west = Read(paths[West].Single(), 180);
-        var east = Read(paths[East].Single(), -180);
-        var existing = File.ReadLines(output).Where(line => line.StartsWith(West + "\t" + East + "\t",
+        Append(West,paths[West].Single(),East,paths[East].Single(),output);
+    }
+
+    internal static void Append(string westId,string westFile,string eastId,string eastFile,string output)
+    {
+        var west = Read(westFile, 180);
+        var east = Read(eastFile, -180);
+        var existing = File.ReadLines(output).Where(line => line.StartsWith(westId + "\t" + eastId + "\t",
             StringComparison.Ordinal)).Select(line => line.Split('\t')[2]).ToHashSet(StringComparer.Ordinal);
         using var rows = File.AppendText(output);
         foreach (var (lat, w) in west.OrderByDescending(pair => Profiles.RoadClass(pair.Value.Highway))
@@ -77,7 +82,7 @@ internal static class DateLine
             int modes = w.Modes & e.Modes;
             if (modes == 0 || existing.Contains(FormattableString.Invariant($"{w.Node}"))) continue;
             rows.WriteLine(FormattableString.Invariant(
-                $"{West}\t{East}\t{w.Node}\t{lat:F7}\t180.0000000\t{Profiles.RoadClass(w.Highway)}\t{modes}"));
+                $"{westId}\t{eastId}\t{w.Node}\t{lat:F7}\t180.0000000\t{Profiles.RoadClass(w.Highway)}\t{modes}"));
             Console.WriteLine(FormattableString.Invariant(
                 $"±180° {lat:F7} n{w.Node} w{w.Way} ↔ n{e.Node} w{e.Way} {w.Highway} {w.Name} {w.Ref} modes={modes}"));
         }

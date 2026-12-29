@@ -75,6 +75,12 @@ typedef struct Nav {
     Heading heading;
 } Nav;
 
+/* A shared atlas can be displaying a local map with its own address index. */
+static inline const Map *nav_address_map(const Nav *n)
+{
+    return n->detail ? n->detail : n->map;
+}
+
 static inline unsigned nav_selected_mode(const Nav *n)
 {
     return n->walking ? CAR : n->mode;

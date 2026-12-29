@@ -390,6 +390,9 @@ static const char *route_hint(const Settings *s,int selected,unsigned profile)
         return s->parking==PARK_OFF ? tr(HINT_PARK_OFF) :
                s->parking==PARK_ANY ? tr(HINT_PARK_ANY) : tr(HINT_PARK_FILTER);
     unsigned flags=s->options[profile>>1];
+    if (profile==FOOT && (flags&ROUTE_SHORTEST) &&
+        (selected==SET_PRIORITY || (selected>=SET_METRO && selected<=SET_TROLLEY)))
+        return tr(HINT_TRANSIT_SHORT);
     switch (selected) {
     case SET_SEASON: return s->winter_mask & profile ? tr(HINT_ICE) : tr(CHECK_CROSSING);
     case SET_PRIORITY: return flags & ROUTE_SHORTEST ? tr(HINT_SHORTEST) : tr(HINT_FASTEST);

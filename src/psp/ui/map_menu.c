@@ -106,10 +106,12 @@ void map_menu_draw(Catalog *c, int can_return, int linked, int scrolling,
     } else {
         const char *title=lang_map(e->title);
         int size=width(NORMAL,title)<=WIDTH-DIVIDER-12 ? NORMAL : SMALL;
-        if (!scrolling && !e->problem && !preview(e,frame)) e->problem=TXT_READ_ERROR;
-        if (e->problem) {
+        /* A transient preview failure must not disable Cross or Triangle. */
+        Message problem=e->problem;
+        if (!scrolling && !problem && !preview(e,frame)) problem=TXT_READ_ERROR;
+        if (problem) {
             rect(DIVIDER,MENU_TOP,WIDTH-DIVIDER,FOOTER-MENU_TOP,COLOR(213c56));
-            center(DIVIDER+8,472,120,TITLE,GOLD,lang_text(e->problem));
+            center(DIVIDER+8,472,120,TITLE,GOLD,lang_text(problem));
             center(DIVIDER+8,472,145,NORMAL,WHITE,e->path);
             center(DIVIDER+8,472,171,NORMAL,MUTED,tr(MAP_CHECK));
         } else if (scrolling) {
@@ -168,7 +170,8 @@ void map_menu_draw(Catalog *c, int can_return, int linked, int scrolling,
     else button(391,0,COLOR(ff8087),tr(EXIT));
     if (error) {
         rect(DIVIDER+7,157,WIDTH-DIVIDER-14,62,NAVY);
-        center(DIVIDER+11,WIDTH-11,181,TITLE,GOLD,error);
-        center(DIVIDER+11,WIDTH-11,203,NORMAL,WHITE,tr(KEPT_ROUTE));
+        int size=width(TITLE,error)>WIDTH-DIVIDER-22 ? NORMAL : TITLE;
+        center(DIVIDER+11,WIDTH-11,181,size,GOLD,error);
+        center(DIVIDER+11,WIDTH-11,203,NORMAL,WHITE,can_return ? tr(KEPT_ROUTE) : tr(MAP_CHECK));
     }
 }

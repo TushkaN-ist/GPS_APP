@@ -16,6 +16,11 @@ internal static class MapTests
     private static void Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        if (args is ["--split-export",var engine,var directory])
+        {
+            PartExportTests.Run(Path.GetFullPath(engine), Path.GetFullPath(directory));
+            return;
+        }
         if (args is ["--parking-report",var game,var stage,var report])
         {
             ParkingTests.Report(game,stage,report);
@@ -44,6 +49,8 @@ internal static class MapTests
         AddressTests.Run();
         NamesTests.Run();
         SplitTests.Run();
+        TrackTests.Run();
+        GpsMapTests.Run();
         BorderNodeTests.Run();
         BorderGraphTests.Run();
         Geometry();
@@ -119,9 +126,9 @@ internal static class MapTests
         double[] center = null, demo = [53,50.001,53,50.040];
         Road(left, 1, "Лесная улица", "Forest Street");
         Road(right, 20, "Озёрная улица", "Lake Street");
-        string Build(int code = 0)
+        string Build(int code = 0, bool container = false, int volumeMiB = 1900)
         {
-            var json = JsonSerializer.Serialize(new {inputs = new[]{left,right}, name, output, center, demo});
+            var json = JsonSerializer.Serialize(new {inputs = new[]{left,right}, name, output, center, demo, container, volumeMiB});
             File.WriteAllText(config, json, new UTF8Encoding(true));
             var start = new ProcessStartInfo(engine)
             {
@@ -216,11 +223,16 @@ internal static class MapTests
         Check(second != first && Path.GetDirectoryName(second) == maps, "Duplicate export overwrote original");
         foreach (var f in custom) Check(File.ReadAllText(Path.Combine(game,f)) == "custom " + f, "Overwrote " + f);
         Check(header.SequenceEqual(Read("map.bin")), "Changed map");
+        Build(1,true,0);
+        Build(1,true,2048);
+        string packed=Build(0,true);
+        Check(File.Exists(packed) && packed.EndsWith(".gpsmap"), "Missing GPS map");
+        GpsMap.Verify(packed);
         demo = [53,50.001,54,51]; Build(1);
         demo = null; center = [1,1]; Build(1);
         center = null;
         File.WriteAllText(left, "broken PBF"); Build(1);
         File.WriteAllText(config + ".cancel", ""); Build(2);
-        Check(Directory.GetFileSystemEntries(maps).ToHashSet().SetEquals([first,second]), "Partial map left behind");
+        Check(Directory.GetFileSystemEntries(maps).ToHashSet().SetEquals([first,second,packed]), "Partial map left behind");
     }
 }

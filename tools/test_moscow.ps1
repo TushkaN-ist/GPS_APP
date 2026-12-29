@@ -6,7 +6,7 @@ Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
     New-Item -ItemType Directory -Force build/tests | Out-Null
     $maps = @(
-        'src/psp/map/map.c','src/psp/nav/route.c','src/psp/nav/region_route.c'
+        'src/psp/map/map.c','src/psp/map/map_io.c','src/psp/nav/route.c','src/psp/nav/region_route.c'
         'src/psp/map/region_tiles.c','src/psp/map/vector.c','src/psp/ui/font.S'
     )
     $address = $maps + @(

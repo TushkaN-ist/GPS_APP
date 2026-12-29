@@ -39,7 +39,7 @@ namespace Exporter
         internal readonly Field RegionName, Destination;
         private readonly ToolTip tips = new ToolTip { ShowAlways = true };
         private readonly FileList list;
-        private readonly ActionButton browse, choose, add, positions, logButton, primary, reset, language, help;
+        private readonly ActionButton browse, choose, add, regions, moreRegions, positions, logButton, primary, reset, language, help;
         internal readonly ContextMenuStrip LanguageMenu = new ContextMenuStrip();
         private readonly Stopwatch clock = new Stopwatch();
         private readonly Timer timer = new Timer { Interval = 1000 };
@@ -47,7 +47,8 @@ namespace Exporter
         private LogWindow log;
         private readonly string home;
         private string suggestion = "", message = "", caption = "", result = "";
-        private bool hovering, closing;
+        private bool hovering, closing, splitting, limited;
+        private int parts;
         private int percent;
         private Engine engine;
         private enum State { Ready, Running, Stopping, Cancelled, Failed, Finished }
@@ -60,8 +61,11 @@ namespace Exporter
             BackColor = Back; ShowInTaskbar = true; MinimizeBox = true; StartPosition = FormStartPosition.CenterScreen;
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             AllowDrop = true;
-            choose = new ActionButton(this, 207, 197, 204, 41, T("CHOOSE"), Symbol.Folder, Tone.Line, Pick);
+            regions = new ActionButton(this, 93, 197, 213, 41, T("DL_TITLE"), Symbol.Download, Tone.Primary, PickRegions);
+            regions.BackColor = BlueTint;
+            choose = new ActionButton(this, 318, 197, 204, 41, T("CHOOSE"), Symbol.Folder, Tone.Line, Pick);
             choose.BackColor = BlueTint;
+            moreRegions = new ActionButton(this, 247, 134, 184, 34, T("DL_TITLE"), Symbol.Download, Tone.Subtle, PickRegions);
             add = new ActionButton(this, 442, 134, 130, 34, T("ADD"), Symbol.Add, Tone.Subtle, Pick);
             list = new FileList(this, tips, Remove);
             RegionName = new Field(this, 46, 338, 526, T("MAP_NAME"), T("MAP_HINT"));
@@ -69,7 +73,7 @@ namespace Exporter
             Destination = new Field(this, 46, 423, 468, T("OUTPUT"), T("OUTPUT_HINT"));
             Destination.Text = DefaultDestination();
             browse = new ActionButton(this, 524, 423, 48, 40, "", Symbol.Folder, Tone.Line, ChooseDirectory);
-            positions = new ActionButton(this, 362, 505, 210, 39, T("AUTO"), Symbol.Right, Tone.Subtle, EditPositions);
+            positions = new ActionButton(this, 362, 505, 210, 39, "", Symbol.Right, Tone.Subtle, EditPositions);
             logButton = new ActionButton(this, 634, 505, 320, 39, T("LOG"), Symbol.Log, Tone.Line, ShowLog);
             primary = new ActionButton(this, 735, 603, 241, 50, T("EXPORT"), Symbol.Export, Tone.Primary, PrimaryClick);
             reset = new ActionButton(this, 550, 603, 167, 50, T("NEW_MAP"), Symbol.Add, Tone.Line, Reset);
@@ -131,6 +135,9 @@ namespace Exporter
             help.Text = T("HELP");
             choose.Text = T("CHOOSE");
             add.Text = T("ADD");
+            regions.Text = moreRegions.Text = T("DL_TITLE");
+            tips.SetToolTip(regions, T("DL_SHORTCUT"));
+            tips.SetToolTip(moreRegions, T("DL_SHORTCUT"));
             list.AccessibleName = T("INPUT_ACCESS");
             RegionName.SetLabels(T("MAP_NAME"), T("MAP_HINT"));
             tips.SetToolTip(RegionName, T("MAP_HELP"));
@@ -138,6 +145,7 @@ namespace Exporter
             browse.AccessibleName = T("BROWSE");
             tips.SetToolTip(browse, T("BROWSE_HELP"));
             positions.AccessibleName = T("POSITIONS_HELP");
+            tips.SetToolTip(positions, T("POSITIONS_HELP"));
             logButton.Text = T("LOG");
             reset.Text = T("NEW_MAP");
             log?.Localize();
@@ -164,6 +172,7 @@ namespace Exporter
         protected override bool ProcessCmdKey(ref Message msg, Keys key)
         {
             if (key == Keys.F1) { Help(); return true; }
+            if (key == (Keys.Control | Keys.D) && !busy) { PickRegions(); return true; }
             if (key == (Keys.Control | Keys.O) && !busy) { Pick(); return true; }
             return base.ProcessCmdKey(ref msg, key);
         }
@@ -185,6 +194,12 @@ namespace Exporter
                 using (var dialog = new FolderBrowserDialog { Description = T("BROWSE_TITLE"), ShowNewFolderButton = true })
                     if (dialog.ShowDialog(this) == DialogResult.OK) Destination.Text = dialog.SelectedPath;
             }
+        }
+
+        private void PickRegions()
+        {
+            using (var dialog = new RegionPicker())
+                if (dialog.ShowDialog(this) == DialogResult.OK) AddFiles(dialog.Files);
         }
 
         private void Pick()
@@ -211,7 +226,13 @@ namespace Exporter
                     if (!IsPbf(path)) { rejected = true; continue; }
                     var info = new FileInfo(path);
                     if (!info.Exists || info.Length == 0) { rejected = true; continue; }
-                    if (Settings.Files.Contains(info.FullName, StringComparer.OrdinalIgnoreCase)) continue;
+                    int existing = Settings.Files.FindIndex(p => string.Equals(p, info.FullName, StringComparison.OrdinalIgnoreCase));
+                    if (existing >= 0)
+                    {
+                        // The downloader may have refreshed the same cache entry.
+                        list.Items[existing] = info;
+                        continue;
+                    }
                     Settings.Files.Add(info.FullName);
                     list.Items.Add(info);
                 }
@@ -230,7 +251,17 @@ namespace Exporter
         {
             if (RegionName.Text == suggestion || string.IsNullOrWhiteSpace(RegionName.Text))
             {
-                suggestion = Settings.Files.Count == 0 ? "" : Settings.DefaultTitle(Settings.Files[0]);
+                suggestion = "";
+                if (Settings.Files.Count > 0)
+                {
+                    var first = MapRegion.FromCache(Settings.Files[0]);
+                    suggestion = first?.Name ?? Settings.DefaultTitle(Settings.Files[0]);
+                    if (first != null && Settings.Files.Count > 1)
+                    {
+                        string combined = string.Join(" + ", Settings.Files.Select(p => MapRegion.FromCache(p)?.Name ?? Settings.DefaultTitle(p)));
+                        suggestion = Encoding.UTF8.GetByteCount(combined) <= 95 ? combined : first.Name + " +" + (Settings.Files.Count - 1);
+                    }
+                }
                 RegionName.Text = suggestion;
             }
         }
@@ -240,25 +271,28 @@ namespace Exporter
             suggestion = ""; RegionName.Text = "";
             Settings.Center = Settings.Demo = null;
             Changed();
-            choose.Focus();
+            regions.Focus();
         }
 
         private void Changed()
         {
             Settings.Name = RegionName.Text; Settings.Output = Destination.Text;
             state = State.Ready; result = ""; percent = 0; message = ""; caption = "";
+            splitting = limited = false; parts = 0;
             UpdateUI();
         }
 
         private void UpdateUI()
         {
             string issue = Settings.Validate();
-            choose.Visible = Settings.Files.Count == 0;
-            list.Visible = add.Visible = Settings.Files.Count > 0;
+            regions.Visible = choose.Visible = Settings.Files.Count == 0;
+            moreRegions.Visible = list.Visible = add.Visible = Settings.Files.Count > 0;
+            regions.Enabled = moreRegions.Enabled = !busy;
             language.Enabled = positions.Enabled = browse.Enabled = list.Enabled = add.Enabled = !busy;
             RegionName.ReadOnly = Destination.ReadOnly = busy;
-            positions.Text = Settings.Center != null ? (Settings.Demo != null ? T("MANUAL") : T("CUSTOM_CENTER")) :
-                Settings.Demo != null ? T("CUSTOM_ROUTE") : T("AUTO");
+            positions.Text = Settings.Container
+                ? ".gpsmap  ·  " + Settings.VolumeMiB.ToString(CultureInfo.InvariantCulture) + " " + T("UNIT_MIB")
+                : T("FOLDERS_BUTTON");
             reset.Visible = state == State.Finished;
             logButton.Enabled = journal.Length > 0;
             primary.Enabled = state != State.Stopping && (busy || issue == null);
@@ -286,6 +320,7 @@ namespace Exporter
         {
             if (Engine.ProgressLine(line, out int p, out string text))
             {
+                if (text.StartsWith("Разделение карты · ", StringComparison.Ordinal)) splitting = true;
                 percent = p; caption = Worker(text);
                 Write(p + "%  " + caption);
             }
@@ -312,6 +347,7 @@ namespace Exporter
         {
             engine = new Engine();
             state = State.Running; clock.Restart(); timer.Start(); percent = 0;
+            splitting = limited = false; parts = 0;
             message = ""; caption = T("STARTING");
             Write(F("LOG_EXPORT", Settings.Name.Trim()));
             Write(F("LOG_FOLDER", Settings.Output));
@@ -323,6 +359,8 @@ namespace Exporter
                 if (engine.Ok)
                 {
                     state = State.Finished; percent = 100;
+                    parts = engine.Parts;
+                    limited = parts > 1 && engine.Connected != 7;
                     result = Directory.GetParent(engine.Result).Parent.FullName;
                     Write(F("LOG_INSTALLED", result));
                 }
@@ -383,7 +421,7 @@ namespace Exporter
         private void PaintInput(Graphics g)
         {
             Round(g, 24, 122, 570, 442, 13, White, Border);
-            Art.Text(g, T("INPUT"), 46, 134, 375, 34, Ink, 19, true);
+            Art.Text(g, T("INPUT"), 46, 134, 196, 34, Ink, 19, true);
             if (Settings.Files.Count == 0)
             {
                 Round(g, 46, 176, 526, 122, 10, BlueTint, hovering ? Blue : Hex(0xA6BFE6), true);
@@ -398,7 +436,10 @@ namespace Exporter
             Destination.Frame(g);
             Rule(g, 46, 486, 526);
             Glyph(g, Symbol.Pin, 46, 513, 22, Blue);
-            Art.Text(g, T("POSITIONS"), 78, 505, 274, 39, Ink, 15, true);
+            Art.Text(g, T("COORD_TITLE"), 78, 500, 274, 24, Ink, 15, true);
+            string points = Settings.Center != null ? (Settings.Demo != null ? T("MANUAL") : T("CUSTOM_CENTER")) :
+                Settings.Demo != null ? T("CUSTOM_ROUTE") : T("AUTO");
+            Art.Text(g, F("COORD_STATUS", points), 78, 524, 274, 21, Muted, 13);
         }
 
         private void PaintStages(Graphics g)
@@ -409,7 +450,8 @@ namespace Exporter
             Art.Text(g, percent + " %", 872, 134, 82, 34, accent, 19, true, TextFormatFlags.Right);
             Round(g, 634, 181, 320, 8, 4, Hex(0xE5EDF5));
             if (percent > 0) Round(g, 634, 181, (int)Math.Round(percent * 3.2), 8, 4, accent);
-            int current = Array.FindLastIndex(Engine.Thresholds, n => percent >= n);
+            int current = Array.FindLastIndex(splitting ? Engine.PartThresholds : Engine.Thresholds, n => percent >= n);
+            var stages = splitting ? Engine.PartKeys : Engine.StageKeys;
             for (int i = 0; i < 5; i++)
             {
                 int y = 215 + i * 53;
@@ -419,7 +461,7 @@ namespace Exporter
                 Round(g, 634, y, 34, 34, 17, ready ? Hex(0xD6F8F0) : active ? accent : Back);
                 if (ready) Glyph(g, Symbol.Check, 642, y + 8, 18, Green);
                 else Art.Text(g, (i + 1).ToString(), 634, y - 1, 34, 34, active ? White : Muted, 14, true, TextFormatFlags.HorizontalCenter);
-                Art.Text(g, T(Engine.StageKeys[i]), 683, y, 270, 34, active ? accent : ready ? Green : Muted, 15, active || ready);
+                Art.Text(g, T(stages[i]), 683, y, 270, 34, active ? accent : ready ? Green : Muted, 15, active || ready);
             }
             Rule(g, 634, 486, 320);
         }
@@ -434,7 +476,12 @@ namespace Exporter
             switch (state)
             {
                 case State.Finished:
-                    icon = Symbol.Check; color = Green; line1 = T("P_DONE") + "  ·  " + clock.Elapsed.ToString(@"hh\:mm\:ss"); line2 = result; break;
+                    icon = limited ? Symbol.Info : Symbol.Check;
+                    color = limited ? Hex(0x9E5800) : Green;
+                    line1 = (parts > 1 ? F(limited ? "PARTS_CREATED" : "PARTS_LINKED", parts.ToString()) : T("P_DONE"))
+                        + "  ·  " + clock.Elapsed.ToString(@"hh\:mm\:ss");
+                    line2 = limited ? T("PARTS_LIMITED") : result;
+                    break;
                 case State.Failed:
                     icon = Symbol.Info; color = Red; line1 = T("FAILED"); line2 = Worker(message); break;
                 case State.Cancelled:

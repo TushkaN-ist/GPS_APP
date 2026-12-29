@@ -329,11 +329,28 @@ int main(void)
     Route r={0};
     transit(1,0,TRAM);
     map_set_departure(0,0,0); /* Ignore fixtures left by a previous interrupted run. */
+    /* A direct walk remains available even if a mode is missing, the stops
+       are out of range, or no connection beats the selected objective. */
+    static const struct { unsigned flags,reason; } walking[]={
+        {0,TRANSIT_NONE},
+        {ROUTE_METRO,TRANSIT_NO_LINES},
+        {ROUTE_BUS,TRANSIT_NO_START},
+        {ROUTE_TRAM,TRANSIT_NO_END},
+        {ROUTE_BUS|ROUTE_TRAM,TRANSIT_NOT_FASTER},
+        {ROUTE_BUS|ROUTE_TRAM|ROUTE_SHORTEST,TRANSIT_NOT_SHORTER}
+    };
+    for (unsigned i=0;i<sizeof(walking)/sizeof(*walking);i++) {
+        map_set_options(FOOT,walking[i].flags);
+        assert(route_find(&m,ids[BUS],ids[TRAM],FOOT,&r)==1);
+        assert(!r.ride_count && r.transit_status==walking[i].reason);
+        route_free(&r);
+    }
     map_set_options(FOOT,ROUTE_BUS);
     assert(!route_find(&m,ids[START],ids[END],FOOT,&r));
     for (unsigned shortest=0;shortest<=1;shortest++) {
         map_set_options(FOOT,ROUTE_BUS|ROUTE_TRAM|shortest);
         assert(route_find(&m,ids[START],ids[END],FOOT,&r)==1);
+        assert(r.transit_status==TRANSIT_NONE);
         assert(r.ride_count==2 && !strcmp(r.rides[0].line,"Bus") && !strcmp(r.rides[1].line,"Good"));
         unsigned a=r.rides[0].last,b=r.rides[1].first;
         assert(b==a+2 && r.ids[a]==ids[BUS] && r.ids[a+1]==ids[BEND] && r.ids[b]==ids[TRAM]);
@@ -348,8 +365,11 @@ int main(void)
     assert(!route_find(&m,ids[START],ids[END],FOOT,&r));
     transit(1,1,TRAM);
     assert(!route_find(&m,ids[START],ids[END],FOOT,&r));
+    assert(route_find(&m,ids[BUS],ids[TRAM],FOOT,&r)==1 && r.transit_status==TRANSIT_ERROR);
+    route_free(&r);
     assert(!remove(DIR "transit.bin"));
     assert(route_find(&m,ids[BUS],ids[TRAM],FOOT,&r)==1 && !r.ride_count);
+    assert(r.transit_status==TRANSIT_NO_DATA);
     route_free(&r);
     region_close_roads(&m);
     puts("Walk verification, scheduled transfers, missed bus, rail dwell, midnight, parity and fallback passed.");

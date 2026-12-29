@@ -28,7 +28,7 @@ _Static_assert(sizeof(Header)==24 && sizeof(Area)==96 && sizeof(Port)==16 && siz
                "Unexpected border directory layout");
 
 typedef struct {
-    FILE *file;
+    MapStream *file;
     Header h;
     Area *areas;
     Port *port;
@@ -46,6 +46,13 @@ static int valid_id(const char *id)
            strspn(id,"abcdefghijklmnopqrstuvwxyz0123456789-")==n;
 }
 
+static int part_prefix(const char *id)
+{
+    int n=(int)strlen(id)-4;
+    return n>4 && id[n]=='-' && id[n+1]=='p' &&
+        strspn(id+n+2,"0123456789")==2 ? n : 0;
+}
+
 int border_area(const Map *m,char id[32])
 {
     if (!m || m->regional!=2) return 0;
@@ -55,6 +62,25 @@ int border_area(const Map *m,char id[32])
     else if (!strncasecmp(s,"links/",6)) s+=6;
     else return 0;
     size_t n=strcspn(s,"/");
+    if (n>7 && !strncasecmp(s+n-7,".gpsmap",7)) {
+        const char *part=s+n;
+        size_t base=n-7;
+        if (base>=32) return 0;
+        if (!strcmp(part,"/")) n=base;
+        else {
+            if (base+4>=32 || strlen(part)!=5 || strncasecmp(part,"/p",2) ||
+                strspn(part+2,"0123456789")!=2 || part[4]!='/') return 0;
+            memcpy(id,s,base);
+            memcpy(id+base,"-p00",5);
+            id[base+2]=part[2];
+            id[base+3]=part[3];
+            s=id;
+            n=base+4;
+        }
+        for (size_t i=0;i<n;++i) id[i]=(s[i]>='A' && s[i]<='Z') ? s[i]+32 : s[i];
+        id[n]=0;
+        return valid_id(id);
+    }
     if (!n || n>=32 || (s[n] && s[n+1])) return 0;
     for (size_t i=0;i<n;++i) id[i]=(s[i]>='A' && s[i]<='Z') ? s[i]+32 : s[i];
     id[n]=0;
@@ -64,6 +90,17 @@ int border_area(const Map *m,char id[32])
 int border_path(const char *id,char path[MAP_PATH])
 {
     if (!valid_id(id)) return 0;
+    int n=part_prefix(id);
+    if (n) {
+        snprintf(path,MAP_PATH,"maps/%.*s.gpsmap/%s/map.bin",n,id,id+n+1);
+        MapStream *probe=mapio_open(path);
+        if (probe) { mapio_close(probe); return 1; }
+    }
+    if (strcmp(id,"m5")) {
+        snprintf(path,MAP_PATH,"maps/%s.gpsmap/map.bin",id);
+        MapStream *probe=mapio_open(path);
+        if (probe) { mapio_close(probe); return 1; }
+    }
     snprintf(path,MAP_PATH,"%s/%s/map.bin",!strcmp(id,"m5") ? "links" : "maps",id);
     return 1;
 }
@@ -79,11 +116,11 @@ static int area_index(const Network *g,const char *id)
    Keep the old behaviour for packs which predate the directory. */
 static void domestic_networks(Network *g,int start,int finish)
 {
-    FILE *f=fopen("links/countries.tsv","rb");
+    MapStream *f=mapio_open("links/countries.tsv");
     if (!f) return;
     uint16_t code[MAX_AREAS]={0};
     char line[48];
-    while (fgets(line,sizeof(line),f)) {
+    while (mapio_gets(line,sizeof(line),f)) {
         line[strcspn(line,"\r\n")]=0;
         char *cc=strchr(line,'\t');
         if (!cc) continue;
@@ -92,7 +129,7 @@ static void domestic_networks(Network *g,int start,int finish)
         int i=area_index(g,line);
         if (i>=0) code[i]=(uint16_t)(cc[0]*256+cc[1]);
     }
-    fclose(f);
+    mapio_close(f);
     if (!code[start] || code[start]!=code[finish]) return;
     for (unsigned i=0;i<g->h.areas;i++)
         if (code[i]!=code[start]) g->absent[i]=1;
@@ -100,7 +137,7 @@ static void domestic_networks(Network *g,int start,int finish)
 
 static void release(Network *g)
 {
-    if (g->file) fclose(g->file);
+    if (g->file) mapio_close(g->file);
     free(g->water);
     free(g->areas);
     free(g->port);
@@ -115,43 +152,60 @@ static int section(const Header *h,uint32_t offset,uint64_t size)
 
 /* Only options that change local road weights or access select a new
    matrix. Ferry restrictions are applied when relaxing a transfer. */
-static FILE *open_index(unsigned mode,unsigned options)
+static MapStream *open_index(unsigned mode,unsigned options,const char *source)
 {
-    char path[40];
+    char file[40],path[84];
     const char *season=map_winter(mode) ? "winter/" : "";
     unsigned flags=options & ROUTE_ROAD_MASK;
-    if (flags) snprintf(path,sizeof(path),"links/%sopt%u/borders%u.bin",season,flags,mode);
-    else snprintf(path,sizeof(path),"links/%sborders%u.bin",season,mode);
-    return fopen(path,"rb");
+    if (flags) snprintf(file,sizeof(file),"%sopt%u/borders%u.bin",season,flags,mode);
+    else snprintf(file,sizeof(file),"%sborders%u.bin",season,mode);
+    /* A second split export must not replace the first BDR set or M5.
+       The exporter reserves the suffix -pNN for a part of that set. */
+    if (source && valid_id(source)) {
+        int n=part_prefix(source);
+        if (n) {
+            snprintf(path,sizeof(path),"maps/%.*s.gpsmap/links/%s",n,source,file);
+            MapStream *packed=mapio_open(path);
+            if (packed) return packed;
+            snprintf(path,sizeof(path),"links/%.*s/%s",n,source,file);
+            MapStream *f=mapio_open(path);
+            if (f) return f;
+        }
+    }
+    snprintf(path,sizeof(path),"links/borders.gpsmap/links/%s",file);
+    MapStream *index=mapio_open(path);
+    if (index) return index;
+    snprintf(path,sizeof(path),"links/%s",file);
+    return mapio_open(path);
 }
 
-static int read_network(Network *g,unsigned mode)
+static int read_network(Network *g,unsigned mode,const char *source)
 {
     if (mode!=CAR && mode!=FOOT && mode!=BIKE) return BORDER_INVALID;
     g->options=map_options(mode);
-    FILE *f=g->file=open_index(mode,g->options);
+    MapStream *f=g->file=open_index(mode,g->options,source);
     if (!f) return BORDER_MISSING;
     Header *h=&g->h;
-    if (fread(h,sizeof(*h),1,f)!=1 || (memcmp(h->magic,"BDR1",4) && memcmp(h->magic,"BDR2",4)) ||
+    if (mapio_read(h,sizeof(*h),1,f)!=1 || (memcmp(h->magic,"BDR1",4) && memcmp(h->magic,"BDR2",4)) ||
         h->mode!=mode || !h->areas || h->areas>MAX_AREAS ||
         !h->ports || h->ports>MAX_PORTS || h->bytes>INT32_MAX ||
-        fseek(f,0,SEEK_END) || ftell(f)!=(long)h->bytes || fseek(f,sizeof(*h),SEEK_SET))
+        mapio_seek(f,0,SEEK_END) || mapio_tell(f)!=(long)h->bytes || mapio_seek(f,sizeof(*h),SEEK_SET))
         return BORDER_INVALID;
     g->areas=malloc(h->areas*sizeof(Area));
     g->port=malloc(h->ports*sizeof(Port));
     g->owner=malloc(h->ports);
     if (!g->areas || !g->port || !g->owner) return BORDER_MEMORY;
-    if (fread(g->areas,sizeof(Area),h->areas,f)!=h->areas ||
-        fread(g->port,sizeof(Port),h->ports,f)!=h->ports) return BORDER_INVALID;
+    if (mapio_read(g->areas,sizeof(Area),h->areas,f)!=h->areas ||
+        mapio_read(g->port,sizeof(Port),h->ports,f)!=h->ports) return BORDER_INVALID;
     uLong crc=crc32(0,(const Bytef *)g->areas,h->areas*sizeof(Area));
     crc=crc32(crc,(const Bytef *)g->port,h->ports*sizeof(Port));
     g->data_begin=sizeof(*h)+h->areas*sizeof(Area)+h->ports*sizeof(Port);
     if (h->magic[3]=='2') {
-        if (fread(&g->ferries,4,1,f)!=1 || !g->ferries || g->ferries>256) return BORDER_INVALID;
+        if (mapio_read(&g->ferries,4,1,f)!=1 || !g->ferries || g->ferries>256) return BORDER_INVALID;
         uint32_t bytes=g->ferries*sizeof(Sailing);
         g->water=malloc(bytes);
         if (!g->water) return BORDER_MEMORY;
-        if (fread(g->water,1,bytes,f)!=bytes) return BORDER_INVALID;
+        if (mapio_read(g->water,1,bytes,f)!=bytes) return BORDER_INVALID;
         crc=crc32(crc,(const Bytef *)&g->ferries,4);
         crc=crc32(crc,(const Bytef *)g->water,bytes);
         g->data_begin+=4+bytes;
@@ -208,7 +262,7 @@ static int read_network(Network *g,unsigned mode)
 int border_available(const char *source,const char *target,unsigned mode)
 {
     Network g={0};
-    int ok=read_network(&g,mode)==BORDER_OK;
+    int ok=read_network(&g,mode,source)==BORDER_OK;
     if (ok) {
         int a=area_index(&g,source),b=area_index(&g,target);
         ok=a>=0 && b>=0 && g.areas[a].count && g.areas[b].count;
@@ -222,13 +276,13 @@ static int profile(const Map *m,unsigned mode,uint32_t size,uint32_t begin)
     if ((map_options(mode) & ROUTE_ROAD_MASK) && !map_has_options(m,mode)) return 0;
     char name[]="roads1.bin";
     name[5]=(char)('0'+mode);
-    FILE *f=map_file(m,name);
+    MapStream *f=map_file(m,name);
     if (!f) return 0;
     RoadHeader h;
-    int ok=fread(&h,sizeof(h),1,f)==1 && !memcmp(h.magic,"MCZ2",4) &&
+    int ok=mapio_read(&h,sizeof(h),1,f)==1 && !memcmp(h.magic,"MCZ2",4) &&
            h.mode==mode && h.version==REGION_VERSION && h.vertex_begin==begin &&
-           !fseek(f,0,SEEK_END) && ftell(f)==(long)size;
-    fclose(f);
+           !mapio_seek(f,0,SEEK_END) && mapio_tell(f)==(long)size;
+    mapio_close(f);
     return ok;
 }
 
@@ -248,8 +302,8 @@ static int installed(Network *g,unsigned i)
     Map m;
     int ok=border_path(a->id,path) && map_probe(&m,path) && matches(&m,a,g->h.mode);
     if (ok) {
-        FILE *tiles=map_file(&m,"tiles.bin");
-        if (tiles) fclose(tiles);
+        MapStream *tiles=map_file(&m,"tiles.bin");
+        if (tiles) mapio_close(tiles);
         else ok=0;
     }
     g->absent[i]=!ok;
@@ -260,7 +314,7 @@ static int installed(Network *g,unsigned i)
 static int endpoints(Network *g,const Map *m,int index,Point pin,int reverse,int fallback,Reach *r)
 {
     const Area *a=g->areas+index;
-    if (fseek(g->file,reverse ? a->up : a->down,SEEK_SET)) return BORDER_INVALID;
+    if (mapio_seek(g->file,reverse ? a->up : a->down,SEEK_SET)) return BORDER_INVALID;
     int ok=region_reach(m,g->h.mode,pin,reverse,fallback,g->file,
                         reverse ? a->up_count : a->down_count,r,a->count);
     return ok<0 ? BORDER_MEMORY : ok ? BORDER_OK : BORDER_OFFROAD;
@@ -318,7 +372,7 @@ typedef struct {
 
 /* Small matrices are cheap to read sequentially. Even in the largest
    atlas or under memory pressure we only need one bounded scratch row. */
-static const Transfer *read_row(FILE *file,const Area *a,unsigned row,
+static const Transfer *read_row(MapStream *file,const Area *a,unsigned row,
                                 Matrix *cache,unsigned *hand,Transfer *scratch)
 {
     unsigned n=a->count;
@@ -326,13 +380,13 @@ static const Transfer *read_row(FILE *file,const Area *a,unsigned row,
         for (unsigned i=0;i<CACHE_ROWS;++i)
             if (cache[i].start==a->matrix) return cache[i].cells+row*n;
         Matrix *m=cache+((*hand)++%CACHE_ROWS);
-        if (fseek(file,a->matrix,SEEK_SET) ||
-            fread(m->cells,sizeof(Transfer),n*n,file)!=n*n) return NULL;
+        if (mapio_seek(file,a->matrix,SEEK_SET) ||
+            mapio_read(m->cells,sizeof(Transfer),n*n,file)!=n*n) return NULL;
         m->start=a->matrix;
         return m->cells+row*n;
     }
-    if (fseek(file,a->matrix+row*n*sizeof(Transfer),SEEK_SET) ||
-        fread(scratch,sizeof(Transfer),n,file)!=n) return NULL;
+    if (mapio_seek(file,a->matrix+row*n*sizeof(Transfer),SEEK_SET) ||
+        mapio_read(scratch,sizeof(Transfer),n,file)!=n) return NULL;
     return scratch;
 }
 
@@ -493,16 +547,16 @@ static int trace(Network *g,const Map *m,const Map *end,Point goal,int start,
    the two shore points in the CRC and retain no file handles across sleep. */
 static int sailing_route(const Map *m,const BorderLeg *b,unsigned mode,Route *out)
 {
-    FILE *f=open_index(mode,b->options);
+    MapStream *f=open_index(mode,b->options,b->area);
     if (!f) return BORDER_MISSING;
     int status=BORDER_INVALID;
     unsigned count=b->points;
-    if (count<2 || count>4096 || fseek(f,b->geometry,SEEK_SET)) goto done;
+    if (count<2 || count>4096 || mapio_seek(f,b->geometry,SEEK_SET)) goto done;
     out->points=malloc(count*sizeof(Point));
     out->ids=calloc(count,sizeof(uint32_t));
     if (!out->points || !out->ids) { status=BORDER_MEMORY; goto done; }
     uint32_t checksum=0;
-    if (fread(out->points,sizeof(Point),count,f)!=count || fread(&checksum,4,1,f)!=1 ||
+    if (mapio_read(out->points,sizeof(Point),count,f)!=count || mapio_read(&checksum,4,1,f)!=1 ||
         crc32(0,(const Bytef *)out->points,count*sizeof(Point))!=checksum) goto done;
     for (unsigned i=0;i<count;i++) {
         Point p=out->points[i];
@@ -522,7 +576,7 @@ static int sailing_route(const Map *m,const BorderLeg *b,unsigned mode,Route *ou
     out->dm=b->sailing_dm;
     status=BORDER_OK;
 done:
-    fclose(f);
+    mapio_close(f);
     if (status) route_free(out);
     return status;
 }
@@ -654,7 +708,7 @@ int border_plan(const Map *m,Point origin,const char *target,Point goal,
     if (!border_area(m,source) || !border_path(target,path) || !map_probe(&end,path))
         return BORDER_MISSING;
     Network g={0};
-    int status=read_network(&g,mode);
+    int status=read_network(&g,mode,source);
     if (!status) {
         int start=area_index(&g,source),finish=area_index(&g,target);
         if (start<0 || finish<0 || (start==finish && !g.ferries)) status=BORDER_MISSING;

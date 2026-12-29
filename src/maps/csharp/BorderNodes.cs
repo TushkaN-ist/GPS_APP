@@ -365,6 +365,27 @@ internal static class BorderNodes
         Console.WriteLine($"{count} candidates in {groups.Count} pairs");
     }
 
+    internal static string Collect(IReadOnlyList<(string Id, string Pbf)> parts,string work,Action<int,string> progress)
+    {
+        var sources=parts.Select((p,i)=>new Source(i,p.Id,p.Pbf)).ToArray();
+        foreach (var s in sources)
+        {
+            progress(30*s.Number/sources.Length,$"Поиск общих узлов · {s.Number+1}/{sources.Length}");
+            Scan(s,work);
+        }
+        progress(30,"Сопоставление дорог на границах");
+        var pairs=Path.Combine(work,"pairs.bin");
+        var result=Path.Combine(work,"candidates.tsv");
+        Join(sources,work,pairs,Math.Min(4,Environment.ProcessorCount));
+        Pick(sources,pairs,result);
+        var bounds=parts.Select(p=>(p.Id,p.Pbf,Box:Osm.Header(p.Pbf))).Where(p=>p.Box.HasBounds).ToArray();
+        foreach (var west in bounds.Where(p=>p.Box.East==180))
+        foreach (var east in bounds.Where(p=>p.Box.West==-180 && p.Id!=west.Id &&
+            p.Box.South<=west.Box.North && p.Box.North>=west.Box.South))
+            DateLine.Append(west.Id,west.Pbf,east.Id,east.Pbf,result);
+        return result;
+    }
+
     public static void Run(string[] args)
     {
         const string usage="border_nodes scan MANIFEST CACHE INDEX | join MANIFEST CACHE PAIRS | pick MANIFEST PAIRS OUTPUT";

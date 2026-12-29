@@ -17,10 +17,10 @@ static void save(const char *path,const void *data,size_t bytes)
 
 static int marker(const Map *m,const char *name)
 {
-    FILE *f=map_file(m,name);
+    MapStream *f=map_file(m,name);
     if (!f) return -1;
-    int c=fgetc(f);
-    fclose(f);
+    int c=mapio_getc(f);
+    mapio_close(f);
     return c;
 }
 

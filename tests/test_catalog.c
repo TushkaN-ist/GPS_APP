@@ -104,6 +104,8 @@ static void large_catalog(Catalog *c)
     strcpy(entry->path,"missing.bin");
     map_menu_draw(c,1,1,1,NULL,frame);
     assert(!entry->problem);
+    map_menu_draw(c,1,1,0,NULL,frame);
+    assert(!entry->problem);
     strcpy(entry->path,active);
     strcpy(entry->title,"Архангельская обл. север");
     map_menu_draw(c,1,1,0,NULL,frame);

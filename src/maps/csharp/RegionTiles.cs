@@ -13,7 +13,7 @@ internal static class RegionTiles
         "trunk", "motorway", "busway", "road"
     };
 
-    private static void Extract(string source, string destination, OsmNames names, Dictionary<string, string> restore)
+    private static void Extract(string source, string destination, OsmNames names, Dictionary<string, string> restore, Tracks tracks = null)
     {
         int[] totals = new int[19];
         int bad = 0;
@@ -54,6 +54,7 @@ internal static class RegionTiles
 
         void Way(OsmWay way)
         {
+            tracks?.Add(way);
             var tags = way.Tags;
             names?.Add('w', way.Id, tags);
             int kind;
@@ -134,8 +135,9 @@ internal static class RegionTiles
         Console.WriteLine($"{source}: [{string.Join(", ", totals)}] invalid geometries {bad}");
     }
 
-    internal static void Build(string[] files, string[] outputs, string namesPath, Action<int> beforeFile)
+    internal static void Build(string[] files, string[] outputs, string namesPath, Action<int> beforeFile, Projection? projection = null)
     {
+        var tracks = projection is Projection grid && namesPath != null ? new Tracks(grid) : null;
         var restore = namesPath == null ? null : new Dictionary<string, string>();
         var names = namesPath == null ? null : new OsmNames();
         // Keep deterministic NAM1 voting for overlapping inputs; the native atlas
@@ -154,25 +156,42 @@ internal static class RegionTiles
             string temp = outputs[i] + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
-                Extract(files[i], temp, names, restore);
+                Extract(files[i], temp, names, restore, tracks);
                 File.Move(temp, outputs[i], true);
             }
             finally { File.Delete(temp); }
         }
         if (names != null) StreetNames.Pack(namesPath, names.Result(), restore);
+        tracks?.Save(Path.ChangeExtension(namesPath, ".trk"));
     }
 
     internal static void Run(string[] args)
     {
         string work = "build/region";
+        string tracksPath = null;
+        Projection? projection = null;
         var files = new List<string>();
         for (int i = 0; i < args.Length; i++)
         {
             if (args[i] == "--work" && i + 1 < args.Length) work = args[++i];
+            else if (args[i] == "--tracks" && i + 1 < args.Length) tracksPath = args[++i];
+            else if (args[i] == "--center" && i + 2 < args.Length) projection = new Projection(double.Parse(args[++i]), double.Parse(args[++i]));
             else if (args[i].StartsWith('-')) throw new ArgumentException("Invalid argument " + args[i]);
             else files.Add(args[i]);
         }
         if (files.Count == 0) throw new ArgumentException("region_tiles [--work DIR] PBF...");
+        if (tracksPath != null || projection != null)
+        {
+            if (tracksPath == null || projection is not Projection grid || !(Math.Abs(grid.Lat)<90 && Math.Abs(grid.Lon)<=180))
+                throw new ArgumentException("region_tiles --tracks FILE --center LAT LON PBF...");
+            string target = Path.GetFullPath(tracksPath);
+            if (files.Any(f => string.Equals(Path.GetFullPath(f),target,StringComparison.OrdinalIgnoreCase)))
+                throw new ArgumentException("Railway output would overwrite an input file");
+            var tracks = new Tracks(grid);
+            foreach (string file in files) Osm.Read(file,way:tracks.Add);
+            if (!tracks.Save(target)) throw new InvalidDataException("No railway tracks in this area");
+            return;
+        }
         Directory.CreateDirectory(work);
         string[] outputs = files.Select(f => Path.Combine(work, Path.GetFileNameWithoutExtension(f) + ".geo")).ToArray();
         if (outputs.Distinct(StringComparer.OrdinalIgnoreCase).Count() != outputs.Length)

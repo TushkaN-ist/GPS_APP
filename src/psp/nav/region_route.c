@@ -9,7 +9,7 @@
 
 enum { PAGE_BITS=12, PAGE_BYTES=1<<PAGE_BITS, PAGE_COUNT=256 };
 typedef struct {
-    FILE *f;
+    MapStream *f;
     RoadHeader header;
     int winter_file;
     uint32_t packed_size; /* Zero for uncompressed MCH1 or MCH2. */
@@ -23,7 +23,10 @@ typedef struct {
 } Page;
 typedef struct OptionData OptionData;
 typedef struct {
+    RoadClosure closures[16];
+    unsigned closure_count,closure_mode;
     OptionData *options;
+    struct MapChanges *changes;
     Profile profiles[5];
     int half, bits;
     uint32_t *offsets;
@@ -31,6 +34,8 @@ typedef struct {
     uint8_t packed[PAGE_BYTES+64];
     Page pages[PAGE_COUNT];
 } Roads;
+
+#include "map_updates.inc"
 
 _Static_assert(sizeof(RoadHeader)==32 && sizeof(Snap)==8 && sizeof(Place)==12 &&
                sizeof(Link)==12 && REGION_HALF_W==(int)GRID_HALF && REGION_HALF_H==(int)GRID_HALF &&
@@ -57,7 +62,7 @@ void region_release_roads(Map *m)
     options_close(db);
     for (unsigned mode=CAR;mode<=BIKE;mode<<=1) {
         Profile *p=&db->profiles[mode];
-        if (p->f) fclose(p->f);
+        if (p->f) mapio_close(p->f);
         p->f=NULL;
     }
 }
@@ -67,6 +72,7 @@ void region_close_roads(Map *m)
     Roads *db=m->roads;
     if (!db) return;
     region_release_roads(m);
+    free(db->changes);
     free(db->offsets);
     free(db);
     m->roads=NULL;
@@ -77,14 +83,14 @@ void region_close_roads(Map *m)
 static int profile_size(Profile *p)
 {
     RoadHeader *h=&p->header;
-    if (fseek(p->f,0,SEEK_END)) return 0;
-    long size=ftell(p->f);
+    if (mapio_seek(p->f,0,SEEK_END)) return 0;
+    long size=mapio_tell(p->f);
     if (memcmp(h->magic,"MCZ2",4)) return size==(long)h->bytes;
     uint32_t count=(h->bytes+PAGE_BYTES-1)>>PAGE_BITS;
     uint32_t start=sizeof(*h)+4*(count+1), first,last;
-    if (size<=(long)start || size>INT32_MAX || fseek(p->f,sizeof(*h),SEEK_SET) ||
-        fread(&first,4,1,p->f)!=1 || first!=start || fseek(p->f,start-4,SEEK_SET) ||
-        fread(&last,4,1,p->f)!=1 || last!=(uint32_t)size) return 0;
+    if (size<=(long)start || size>INT32_MAX || mapio_seek(p->f,sizeof(*h),SEEK_SET) ||
+        mapio_read(&first,4,1,p->f)!=1 || first!=start || mapio_seek(p->f,start-4,SEEK_SET) ||
+        mapio_read(&last,4,1,p->f)!=1 || last!=(uint32_t)size) return 0;
     p->packed_size=last;
     return 1;
 }
@@ -97,7 +103,7 @@ static int open_profile(Map *m, unsigned mode, Profile *p)
     p->f=map_file(m,file);
     RoadHeader *h=&p->header;
     const int wide=m->regional==2;
-    return p->f && fread(h,sizeof(*h),1,p->f)==1 &&
+    return p->f && mapio_read(h,sizeof(*h),1,p->f)==1 &&
            (!memcmp(h->magic,wide?"MCH2":"MCH1",4) || (wide && !memcmp(h->magic,"MCZ2",4))) &&
            h->mode==mode && h->version==REGION_VERSION && h->bytes<=INT32_MAX &&
            h->vertices && h->vertices<=30000000 &&
@@ -117,11 +123,12 @@ int region_reopen_roads(Map *m)
         if (!open_profile(m,mode,&copy) || copy.winter_file!=p->winter_file ||
             memcmp(&copy.header,&p->header,sizeof(p->header)) ||
             copy.packed_size!=p->packed_size) {
-            if (copy.f) fclose(copy.f);
+            if (copy.f) mapio_close(copy.f);
             return 0; /* map_reopen releases all partial results. */
         }
         p->f=copy.f;
     }
+    read_map_changes(m,db);
     return 1;
 }
 
@@ -139,6 +146,7 @@ int region_open_roads(Map *m)
             return 0;
         }
     }
+    read_map_changes(m,db);
     return 1;
 }
 
@@ -148,27 +156,27 @@ static int read_page(Roads *db,unsigned mode,uint32_t block,Page *page)
     uint32_t pos=block<<PAGE_BITS, size=p->header.bytes-pos;
     if (size>PAGE_BYTES) size=PAGE_BYTES;
     if (!p->packed_size)
-        return !fseek(p->f,(long)pos,SEEK_SET) && fread(page->data,1,size,p->f)==size;
+        return !mapio_seek(p->f,(long)pos,SEEK_SET) && mapio_read(page->data,1,size,p->f)==size;
 
     uint32_t count=(p->header.bytes+PAGE_BYTES-1)>>PAGE_BITS;
     if (db->indexed!=mode) {
         free(db->offsets);
         db->offsets=malloc((count+1)*4);
         db->indexed=mode;
-        if (db->offsets && (fseek(p->f,sizeof(RoadHeader),SEEK_SET) ||
-            fread(db->offsets,4,count+1,p->f)!=count+1)) {
+        if (db->offsets && (mapio_seek(p->f,sizeof(RoadHeader),SEEK_SET) ||
+            mapio_read(db->offsets,4,count+1,p->f)!=count+1)) {
             free(db->offsets);
             db->offsets=NULL;
         }
     }
     uint32_t pair[2];
     if (db->offsets) memcpy(pair,db->offsets+block,sizeof(pair));
-    else if (fseek(p->f,sizeof(RoadHeader)+4*block,SEEK_SET) || fread(pair,4,2,p->f)!=2)
+    else if (mapio_seek(p->f,sizeof(RoadHeader)+4*block,SEEK_SET) || mapio_read(pair,4,2,p->f)!=2)
         return 0;
     uint32_t bytes=pair[1]-pair[0];
     if (!bytes || bytes>sizeof(db->packed) || pair[0]<sizeof(RoadHeader)+4*(count+1) ||
-        pair[1]>p->packed_size || pair[1]<=pair[0] || fseek(p->f,pair[0],SEEK_SET) ||
-        fread(db->packed,1,bytes,p->f)!=bytes) return 0;
+        pair[1]>p->packed_size || pair[1]<=pair[0] || mapio_seek(p->f,pair[0],SEEK_SET) ||
+        mapio_read(db->packed,1,bytes,p->f)!=bytes) return 0;
     uLongf actual=size;
     return uncompress(page->data,&actual,db->packed,bytes)==Z_OK && actual==size;
 }
@@ -195,6 +203,7 @@ static int read_bytes(Roads *db,unsigned mode,uint32_t offset,void *target,unsig
 }
 
 #include "road_options.inc"
+#include "road_closures.inc"
 
 /* During a settings save keep the old graph usable for rollback. Even a
    mask change may use the same files in an area without winter overrides. */
@@ -228,11 +237,11 @@ void region_finish_change(Map *m,RoadChange *change,int commit)
         Profile *p=&change->profiles[mode>>1];
         if (!p->f) continue;
         if (!commit || !db) {
-            fclose(p->f);
+            mapio_close(p->f);
             continue;
         }
         Profile *old=&db->profiles[mode];
-        if (old->f) fclose(old->f);
+        if (old->f) mapio_close(old->f);
         *old=*p;
         changed|=mode;
     }
@@ -333,6 +342,7 @@ typedef struct {
 } Frontier;
 typedef struct {
     Frontier f[2];
+    ClosedArcs skip;
     uint16_t meet[2];
     uint32_t worst,first,last,cost;
     int64_t direct;
@@ -423,7 +433,7 @@ static void join(Query *q,uint16_t left,uint16_t right)
     q->meet[0]=left; q->meet[1]=right;
 }
 
-static int upward(Roads *db,unsigned mode,Frontier *f,uint16_t ix,int dir)
+static int upward(Roads *db,unsigned mode,Frontier *f,uint16_t ix,int dir,const ClosedArcs *skip)
 {
     const State *v=&f->states[ix];
     Place p;
@@ -438,6 +448,7 @@ static int upward(Roads *db,unsigned mode,Frontier *f,uint16_t ix,int dir)
             a=edited[j];
             if (!a.weight) continue;
         } else if (!read_bytes(db,mode,offset+j*sizeof(Link),&a,sizeof(a))) return 0;
+        if (skip && closed_arc(skip,dir?a.to:v->node,dir?v->node:a.to,a.via)) continue;
         if (!a.weight || a.weight>UINT32_MAX-v->cost ||
             !relax(f,a.to,v->cost+a.weight,v->gap,ix,a.via)) return 0;
     }
@@ -458,7 +469,7 @@ static int search(Query *q,Roads *db,unsigned mode)
         }
         uint16_t other=*find(opposite,v->node);
         if (other) join(q,dir?other:ix,dir?ix:other);
-        if (!upward(db,mode,f,ix,dir)) return -1;
+        if (!upward(db,mode,f,ix,dir,q->skip.count ? &q->skip : NULL)) return -1;
     }
     return !!q->meet[0];
 }
@@ -467,7 +478,7 @@ static int search(Query *q,Roads *db,unsigned mode)
    endpoint's upward search in memory. The precomputed opposite half
    is read once in fixed-size blocks, even for hundreds of exits. */
 int region_reach(const Map *m,unsigned mode,Point pin,int reverse,int fallback,
-                 FILE *labels,unsigned count,Reach *reach,unsigned ports)
+                 MapStream *labels,unsigned count,Reach *reach,unsigned ports)
 {
     if (!m || !m->roads || !eligible(m,mode) || !labels || !reach || !ports) return -1;
     Roads *db=m->roads;
@@ -493,12 +504,12 @@ int region_reach(const Map *m,unsigned mode,Point pin,int reverse,int fallback,
         State *v=f->states+at;
         /* The normal path reconstruction fields are free in a label query. */
         v->via=v->parent ? f->states[v->parent].via : v->node;
-        if (!upward(db,mode,f,at,reverse)) goto done;
+        if (!upward(db,mode,f,at,reverse,NULL)) goto done;
     }
     struct Label { uint32_t hub,local,cost; } block[512];
     while (count) {
         unsigned n=count>512 ? 512 : count;
-        if (fread(block,sizeof(block[0]),n,labels)!=n) goto done;
+        if (mapio_read(block,sizeof(block[0]),n,labels)!=n) goto done;
         count-=n;
         for (unsigned i=0;i<n;++i) {
             struct Label b=block[i];
@@ -526,13 +537,16 @@ typedef struct {
     Route *route;
     Roads *db;
     unsigned mode,allocated;
+    unsigned seen;
+    Point first,previous;
+    int clipped;
     double metres;
 } Path;
 
 static int append(Path *p,uint32_t node)
 {
     Route *r=p->route;
-    if (r->count==p->allocated) {
+    if (r && r->count==p->allocated) {
         if (p->allocated>=CAP) return 0;
         p->allocated=p->allocated?p->allocated*2:128;
         void *ids=realloc(r->ids,p->allocated*sizeof(*r->ids));
@@ -544,6 +558,15 @@ static int append(Path *p,uint32_t node)
     }
     Place v;
     if (!place(p->db,p->mode,node,&v)) return 0;
+    if (p->db->closure_count) {
+        if (p->seen>=CAP) return 0;
+        Point next={v.x,v.y};
+        if (!p->seen) p->first=next;
+        else if (!p->clipped && closed_segment(p->db,p->previous,next)) p->clipped=1;
+        p->previous=next;
+        ++p->seen;
+    }
+    if (!r) return 1; /* Check stop access without storing a second route. */
     if (r->count) {
         Point last=r->points[r->count-1];
         float x=v.x-last.x,y=v.y-last.y;
@@ -582,6 +605,15 @@ static int expand(Path *p,uint32_t a,uint32_t b,uint32_t via,unsigned depth)
            expand(p,a,via,first,depth+1) && expand(p,via,b,second,depth+1);
 }
 
+static int expand_arc(Query *q,Path *p,uint32_t a,uint32_t b,uint32_t via)
+{
+    p->clipped=0;
+    if (!expand(p,a,b,via,0)) return 0;
+    if (p->clipped && q->skip.count<CLOSURE_ARCS)
+        q->skip.arcs[q->skip.count++]=(ClosedArc){a,b,via};
+    return 1;
+}
+
 static int reconstruct(Query *q,Path *p)
 {
     Frontier *f=&q->f[0];
@@ -590,12 +622,12 @@ static int reconstruct(Query *q,Path *p)
     if (!append(p,f->states[f->heap[count-1]].node)) return 0;
     while (--count) {
         State *a=&f->states[f->heap[count]],*b=&f->states[f->heap[count-1]];
-        if (!expand(p,a->node,b->node,b->via,0)) return 0;
+        if (!expand_arc(q,p,a->node,b->node,b->via)) return 0;
     }
     f=&q->f[1];
     for (State *a=&f->states[q->meet[1]];a->parent;) {
         State *b=&f->states[a->parent];
-        if (!expand(p,a->node,b->node,a->via,0)) return 0;
+        if (!expand_arc(q,p,a->node,b->node,a->via)) return 0;
         a=b;
     }
     return 1;
@@ -635,6 +667,14 @@ static void reset_query(Query *q)
     q->first=q->last=0;
 }
 
+static const State *query_seed(const Query *q,unsigned side)
+{
+    const State *states=q->f[side].states;
+    const State *v=&states[q->meet[side]];
+    while (v->parent) v=&states[v->parent];
+    return v;
+}
+
 static int road_query(const Map *m,uint32_t start,uint32_t goal,unsigned mode,
                       const Point *origin,const Point *destination,int radius,
                       Route *out,Reach *access)
@@ -644,7 +684,15 @@ static int road_query(const Map *m,uint32_t start,uint32_t goal,unsigned mode,
     Query *q=malloc(sizeof(*q));
     if (!q) return -1;
     reset_query(q);
+    q->skip.count=0;
     Roads *db=m->roads;
+    /* Stop access, transfers and the final joined path share a snapshot. */
+    if (db->closure_mode!=mode) {
+        int n=map_road_closures(m,mode,db->closures,16);
+        if (n<0 || n>16) { free(q); return -1; }
+        db->closure_count=(unsigned)n;
+        db->closure_mode=mode;
+    }
     int status=seed(&q->f[0],start,0) && seed(&q->f[1],goal,0) ? search(q,db,mode) : -1;
     if (!status && (origin||destination)) {
         reset_query(q);
@@ -659,28 +707,48 @@ static int road_query(const Map *m,uint32_t start,uint32_t goal,unsigned mode,
         int ok1=destination?nearby(db,b,mode,1,radius,seed,&q->f[1]):seed(&q->f[1],goal,0);
         status=ok0 && ok1 ? search(q,db,mode) : -1;
     }
-    /* Selecting a stop needs the score and the actual road node, including
-       any fallback snap. Expand shortcuts only for the chosen journey. */
-    if (access) {
-        if (status==1) {
-            unsigned side=origin ? 0 : 1;
-            const State *states=q->f[side].states;
-            const State *v=&states[q->meet[side]];
-            while (v->parent) v=&states[v->parent];
-            *access=(Reach){q->cost,v->node,v->gap};
+    /* A fixed hierarchy can hide a closed segment several shortcuts deep.
+       Exclude every affected top-level arc and retry on the same road nodes.
+       Never snap to the far side of the closure to manufacture a detour. */
+    unsigned gap=0;
+    for (unsigned attempt=0;status==1;attempt++) {
+        if (!attempt && (q->fallback || access)) {
+            const State *a=query_seed(q,0), *b=query_seed(q,1);
+            start=a->node;
+            goal=b->node;
+            gap=origin ? a->gap : b->gap;
         }
-        free(q);
-        return status;
-    }
-    Path path={.route=out,.db=db,.mode=mode};
-    if (status==1 && !reconstruct(q,&path)) {
+        unsigned previous=q->skip.count;
+        Path path={.route=out,.db=db,.mode=mode};
+        if ((out || db->closure_count) && !reconstruct(q,&path)) {
+            route_free(out);
+            status=-1;
+            break;
+        }
+        /* No detour can escape a closed endpoint. In particular do not
+           spend the retry budget on the many potential transfer walks. */
+        if (!attempt && path.seen && (path.seen==1 || q->skip.count!=previous) &&
+            (closed_segment(db,path.first,path.first) || closed_segment(db,path.previous,path.previous))) {
+            route_free(out);
+            status=0;
+            break;
+        }
+        if (q->skip.count==previous) {
+            if (access) *access=(Reach){q->cost,origin ? start : goal,gap};
+            else {
+                out->dm=(uint32_t)(10*path.metres+0.5);
+                out->cost=q->cost;
+                index_geometry(out);
+            }
+            break;
+        }
         route_free(out);
-        status=-1;
-    }
-    if (status==1) {
-        out->dm=(uint32_t)(10*path.metres+0.5);
-        out->cost=q->cost;
-        index_geometry(out);
+        if (attempt==CLOSURE_RETRIES || q->skip.count==CLOSURE_ARCS) {
+            status=0;
+            break;
+        }
+        reset_query(q);
+        status=seed(&q->f[0],start,0) && seed(&q->f[1],goal,0) ? search(q,db,mode) : -1;
     }
     free(q);
     return status;
@@ -694,6 +762,7 @@ static int road_path(const Map *m,uint32_t start,uint32_t goal,unsigned mode,
 
 int region_walk_path(const Map *m,uint32_t start,uint32_t goal,Route *out)
 {
+    if (m && m->roads) ((Roads *)m->roads)->closure_mode=0;
     return road_path(m,start,goal,FOOT,NULL,NULL,0,out);
 }
 
@@ -702,6 +771,7 @@ int region_walk_path(const Map *m,uint32_t start,uint32_t goal,Route *out)
 int region_find_path(const Map *m,uint32_t start,uint32_t goal,unsigned mode,
                      const Point *origin,const Point *destination,int radius,Route *out)
 {
+    if (m && m->roads) ((Roads *)m->roads)->closure_mode=0;
     int status=road_path(m,start,goal,mode,origin,destination,radius,out);
     if (status>=0 && rail_plan(m,mode,start,goal,out)) return 1;
     return status;

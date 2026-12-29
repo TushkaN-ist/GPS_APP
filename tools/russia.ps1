@@ -45,7 +45,7 @@ function Get-RussiaM5Files {
             if ([BitConverter]::ToUInt32($directory,16+4*($mode -shr 1))) {"links/m5/winter/roads$mode.bin"}
         }
     }
-    foreach ($file in 'opt1.bin','opt2.bin','opt4.bin','winter/opt1.bin','winter/opt2.bin','winter/opt4.bin','transit.bin','parking.bin') {
+    foreach ($file in 'tiles.trk','opt1.bin','opt2.bin','opt4.bin','winter/opt1.bin','winter/opt2.bin','winter/opt4.bin','transit.bin','parking.bin') {
         if (Test-Path -LiteralPath "Vector/GPS_VEC/links/m5/$file") { "links/m5/$file" }
     }
     foreach ($id in 'moscow','ryazan','mordovia','penza','ulyanovsk','samara','tolyatti','syzran') {

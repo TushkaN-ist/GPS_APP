@@ -172,6 +172,9 @@ namespace Exporter
                     case Symbol.Export:
                         Lines(4, 12, 4, 20, 20, 20, 20, 12); Lines(12, 15, 12, 3);
                         Lines(6, 9, 12, 3, 18, 9); break;
+                    case Symbol.Download:
+                        Lines(4, 16, 4, 21, 20, 21, 20, 16); Lines(12, 3, 12, 15);
+                        Lines(6, 9, 12, 15, 18, 9); break;
                     case Symbol.Right: Lines(9, 5, 16, 12, 9, 19); break;
                     case Symbol.Layers:
                         Lines(2, 7, 12, 2, 22, 7, 12, 12, 2, 7);
@@ -189,5 +192,5 @@ namespace Exporter
         }
     }
 
-    internal enum Symbol { None, Folder, Add, Close, Check, Log, Help, Info, Map, Export, Right, Layers, Pin, Stop, Globe }
+    internal enum Symbol { None, Folder, Add, Close, Check, Log, Help, Info, Map, Export, Download, Right, Layers, Pin, Stop, Globe }
 }

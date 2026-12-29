@@ -97,7 +97,7 @@ try {
         $job=Join-Path $using:work "jobs/$($item.code).json"
         $log=Join-Path $using:work "logs/$($item.code).log"
         Write-Host "Export $($item.title)"
-        @{name=$item.title;inputs=@($item.file);output=$using:game}|ConvertTo-Json|Set-Content -Encoding utf8 -LiteralPath $job
+        @{name=$item.title;inputs=@($item.file);output=$using:game;container=$false}|ConvertTo-Json|Set-Content -Encoding utf8 -LiteralPath $job
         & $using:engine --config $job *> $log
         if ($LASTEXITCODE) { "$($item.title) ($log)" }
     } -ThrottleLimit $Jobs)

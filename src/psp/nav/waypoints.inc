@@ -20,22 +20,10 @@ int journey_goal(const Journey *j,const Nav *n,Waypoint *out)
     return 1;
 }
 
-static const char *to_stop(Journey *j,Nav *n,Picker *picker,const Catalog *catalog,
-                           const Waypoint *stop,const unsigned *gps_now,int intermediate)
+static const char *plan_local(Journey *j,Nav *n,const Catalog *catalog,Point goal,
+                              const char *label,const unsigned *gps_now,int intermediate)
 {
-    Map target;
-    Point goal;
-    if (!map_probe(&target,stop->path)) return tr(READ_ERROR);
-    if (!map_project(&target,stop->point.lat,stop->point.lon,&goal)) return tr(WP_OUTSIDE);
-    char a[32],b[32];
-    int local=!strcasecmp(n->map->directory,target.directory) ||
-              (border_area(n->map,a) && border_area(&target,b) && !strcmp(a,b));
-    if (!local) {
-        if (border_area(n->map,a) && border_area(&target,b))
-            return plan_across(j,n,catalog,b,goal,stop->label,gps_now,intermediate);
-        return plan_link(j,n,picker,catalog,&target,goal,stop->label,gps_now,intermediate);
-    }
-
+    char a[32];
     Nav trial=*n;
     trial.route=(Route){0};
     nav_clear_parts(&trial);
@@ -43,13 +31,13 @@ static const char *to_stop(Journey *j,Nav *n,Picker *picker,const Catalog *catal
     if (intermediate) { trial.stop=1; trial.stops=2; }
     trial.from=n->crossing ? n->position :
         (!nav_has_position(n) && (n->plan==BROWSE || n->plan==GOAL_ONLY) ? n->center : nav_origin(n));
-    if (!map_project(n->map,stop->point.lat,stop->point.lon,&trial.to)) return tr(WP_OUTSIDE);
+    trial.to=goal;
     trial.plan=TRIP;
     trial.help=trial.start_menu=0;
     trial.place_name[0]=0;
     trial.receiver.confirm_move=0;
     trial.recovery=(Reacquire){0};
-    snprintf(trial.destination,sizeof(trial.destination),"%s",stop->label);
+    snprintf(trial.destination,sizeof(trial.destination),"%s",label);
     if (gps_now) nav_from_gps(&trial,*gps_now);
     else nav_rebuild(&trial);
     if (!trial.gps_pending && trial.result!=ROUTED) {
@@ -76,6 +64,25 @@ static const char *to_stop(Journey *j,Nav *n,Picker *picker,const Catalog *catal
     route_free(&n->route);
     *n=trial;
     return NULL;
+}
+
+static const char *to_stop(Journey *j,Nav *n,Picker *picker,const Catalog *catalog,
+                           const Waypoint *stop,const unsigned *gps_now,int intermediate)
+{
+    Map target;
+    Point goal;
+    if (!map_probe(&target,stop->path)) return tr(READ_ERROR);
+    if (!map_project(&target,stop->point.lat,stop->point.lon,&goal)) return tr(WP_OUTSIDE);
+    char a[32],b[32];
+    int local=!strcasecmp(n->map->directory,target.directory) ||
+              (border_area(n->map,a) && border_area(&target,b) && !strcmp(a,b));
+    if (local) {
+        if (!map_project(n->map,stop->point.lat,stop->point.lon,&goal)) return tr(WP_OUTSIDE);
+        return plan_local(j,n,catalog,goal,stop->label,gps_now,intermediate);
+    }
+    if (border_area(n->map,a) && border_area(&target,b))
+        return plan_across(j,n,catalog,b,goal,stop->label,gps_now,intermediate);
+    return plan_link(j,n,picker,catalog,&target,goal,stop->label,gps_now,intermediate);
 }
 
 /* Probe legs in isolation before committing the first one. A bad later

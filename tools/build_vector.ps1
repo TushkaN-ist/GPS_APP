@@ -75,6 +75,8 @@ try {
         }
         & $MapTool street_names --out "$game/links/m5/tiles.nam" @inputs
         if ($LASTEXITCODE) {throw 'Failed to build localized names'}
+        & $MapTool region_tiles --tracks "$game/links/m5/tiles.trk" --center 54.4 43.5 @inputs
+        if ($LASTEXITCODE) {throw 'Failed to build railway tracks'}
     }
     if ($Stage -in 'Package','All') {
         & build/tools/GpsTools.exe package

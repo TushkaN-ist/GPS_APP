@@ -16,6 +16,9 @@ namespace Exporter
         public readonly List<string> Files = new List<string>();
         public double[] Center, Demo;
         public string Name = "", Output = "";
+        public bool Container = true;
+        public int VolumeMiB = 1900;
+        public static bool ValidVolume(int mib) => mib >= 1 && mib <= 2047;
 
         public static string DefaultTitle(string file)
         {
@@ -42,6 +45,7 @@ namespace Exporter
             if (string.IsNullOrWhiteSpace(Name)) return T("ENTER_NAME");
             if (Name.Trim().Any(char.IsControl) || Encoding.UTF8.GetByteCount(Name.Trim()) > 95)
                 return T("SHORTEN_NAME");
+            if (!ValidVolume(VolumeMiB)) return T("E_VOLUME");
             try
             {
                 string p = Output.Trim();
@@ -66,7 +70,9 @@ namespace Exporter
                 name = Name.Trim(),
                 output = Path.GetFullPath(Output.Trim()),
                 center = Center,
-                demo = Demo
+                demo = Demo,
+                container = Container,
+                volumeMiB = VolumeMiB
             });
         }
     }
@@ -76,11 +82,18 @@ namespace Exporter
     {
         public static readonly int[] Thresholds = { 0, 10, 55, 70, 95 };
         public static readonly string[] StageKeys = { "STAGE_BOUNDS", "STAGE_ROADS", "STAGE_ADDRESS", "STAGE_TILES", "STAGE_INSTALL" };
+        public static readonly int[] PartThresholds = { 0, 3, 9, 83, 95 };
+        public static readonly string[] PartKeys = { "STAGE_BOUNDS", "STAGE_SPLIT", "STAGE_PARTS", "STAGE_LINKS", "STAGE_INSTALL" };
+        public int Parts { get; private set; }
+        public int Connected { get; private set; }
         public string Result { get; private set; }
         public string Error { get; private set; }
         public int ExitCode { get; private set; } = -1;
         public bool Cancelled => ExitCode == 2 || forced;
-        public bool Ok => ExitCode == 0 && !string.IsNullOrEmpty(Result) && Directory.Exists(Result);
+        public bool Ok => ExitCode == 0 && Installed(Result);
+        // RESULT identifies a map directory or the first volume of a set.
+        internal static bool Installed(string path) => !string.IsNullOrEmpty(path) &&
+            (Directory.Exists(path) || (path.EndsWith(".gpsmap", StringComparison.OrdinalIgnoreCase) && File.Exists(path)));
         private readonly string config = Path.Combine(Path.GetTempPath(), "PSPMap_" + Guid.NewGuid().ToString("N") + ".json");
         private readonly object gate = new object();
         private Process process;
@@ -122,6 +135,12 @@ namespace Exporter
                         {
                             if (e.Data == null) return;
                             if (e.Data.StartsWith("RESULT ", StringComparison.Ordinal)) Result = e.Data.Substring(7);
+                            if (e.Data.StartsWith("PARTS ", StringComparison.Ordinal))
+                            {
+                                var fields = e.Data.Split(' ');
+                                if (fields.Length == 3 && int.TryParse(fields[1], out int parts) && int.TryParse(fields[2], out int modes))
+                                { Parts = parts; Connected = modes; }
+                            }
                             if (e.Data.StartsWith("ERROR ", StringComparison.Ordinal)) Error = e.Data.Substring(6);
                             progress.Report(e.Data);
                         };

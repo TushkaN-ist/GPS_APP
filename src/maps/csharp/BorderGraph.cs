@@ -73,6 +73,7 @@ internal static partial class BorderGraph
     // aligned, so even records straddling a page need only word reads.
     sealed class Roads : IDisposable
     {
+        public int EquivalentMasks => options?.EquivalentMasks ?? 1;
         readonly FileStream file;
         readonly int bytes;
         readonly int[] offsets;
@@ -431,7 +432,6 @@ internal static partial class BorderGraph
             foreach (var p in r.Ports) p.Index = next++;
         }
         Console.WriteLine($"Mode {mode}: {crossings.Count} candidates, {usable.Count} distinct valid crossings, {count/2} selected");
-        if (count == 0) throw new InvalidDataException($"No exact bidirectional border nodes for mode {mode}");
         return count;
     }
 
@@ -490,7 +490,7 @@ internal static partial class BorderGraph
         }
     }
 
-    static void WriteRegion(BinaryWriter output,Region region,int mode,int flags)
+    static int WriteRegion(BinaryWriter output,Region region,int mode,int flags)
     {
         using var roads = Open(region,mode,flags);
         if (region.RoadBytes != roads.PackedBytes || region.VertexBegin != roads.VertexBegin)
@@ -522,6 +522,7 @@ internal static partial class BorderGraph
         region.NBackward = backward.Count;
         WriteLabels(output,backward);
         Console.WriteLine($"Mode {mode}: {region.Id} {count} ports, {reachable}/{matrix.Length} paths, {forward.Count}+{backward.Count} labels");
+        return roads.EquivalentMasks;
     }
 
     static uint Crc32(byte[] data)
@@ -617,6 +618,7 @@ internal static partial class BorderGraph
         var crossings = ReadCandidates(regions,candidates,mode);
         AddFerries(regions,crossings,ferries,mode);
         int count = Match(regions,crossings,mode);
+        if (count == 0) throw new InvalidDataException($"No exact bidirectional border nodes for mode {mode}");
         var water=crossings.Where(c=>c.Line!=null).ToArray();
         if(water.Length>256) throw new InvalidDataException("Too many ferries");
         for(int i=0;i<water.Length;i++)
@@ -626,6 +628,12 @@ internal static partial class BorderGraph
                 throw new InvalidDataException($"Cannot match ferry {c.Osm} in {c.A.Region.Id} / {c.B.Region.Id}, mode {mode} ({c.A.Node},{c.B.Node})");
             c.A.Sailing=c.B.Sailing=i+1;
         }
+        WriteProfile(regions,count,water,directory,mode,winter,flags,reuse,null);
+    }
+
+    static void WriteProfile(Region[] regions,int count,Crossing[] water,string directory,int mode,bool winter,
+                             int flags,ReuseSource reuse,GroupCache cache)
+    {
         int tableSize = regions.Length*RegionSize+count*PortSize+(water.Length==0 ? 0 : 4+32*water.Length);
         int geometry=water.Sum(c=>c.Line.Points.Length*8+4);
         Directory.CreateDirectory(directory);
@@ -642,9 +650,14 @@ internal static partial class BorderGraph
                 foreach (var r in regions)
                 {
                     if (prior!=null && prior.CopyRegion(output,r,reuse,mode,winter,flags)) copied++;
-                    else WriteRegion(output,r,mode,flags);
+                    else if (cache!=null && cache.Copy(output,r,flags)) copied++;
+                    else
+                    {
+                        int same=WriteRegion(output,r,mode,flags);
+                        cache?.Remember(target,r,Offset(output),same);
+                    }
                 }
-                if (prior!=null) Console.WriteLine($"Mode {mode}: reused {copied} of {regions.Length} local matrices");
+                if (prior!=null || cache!=null) Console.WriteLine($"Mode {mode}: reused {copied} of {regions.Length} local matrices");
                 WriteIndex(output,regions,mode,count,tableSize,water,flags);
             }
             File.Move(temp,target,true);
